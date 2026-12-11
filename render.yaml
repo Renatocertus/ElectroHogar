@@ -1,0 +1,15 @@
+# Configuración de despliegue en Render (Blueprint)
+services:
+  - type: web
+    name: electrohogar
+    runtime: docker
+    plan: free
+    region: oregon
+    healthCheckPath: /
+    envVars:
+      - key: DB_URL
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
