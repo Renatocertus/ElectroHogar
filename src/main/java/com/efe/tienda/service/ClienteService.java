@@ -25,7 +25,6 @@ public class ClienteService {
         return clienteRepository.existsByNumeroDocumento(numeroDocumento.trim());
     }
 
-    /** Convierte el formulario en entidad y lo guarda en la base de datos. */
     @Transactional
     public Cliente registrar(ClienteForm form) {
         Cliente cliente = new Cliente();

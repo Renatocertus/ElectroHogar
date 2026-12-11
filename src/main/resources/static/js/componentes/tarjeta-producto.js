@@ -1,6 +1,5 @@
 /* Componente: tarjeta de producto (se usa en inicio y catálogo) */
 
-// Prepara los datos de un producto para la plantilla tpl-producto-card
 function datosTarjeta(p) {
   let categoria = get('categorias').find(function (c) { return c.id === p.categoria; });
   let marca = get('marcas').find(function (m) { return m.id === p.marca; });

@@ -4,7 +4,6 @@ import java.math.BigDecimal;
 import java.util.List;
 
 public class VentaRequestDTO {
-    // Datos del cliente
     private String tipoDocumento;
     private String numeroDocumento;
     private String nombres;
@@ -13,13 +12,11 @@ public class VentaRequestDTO {
     private String telefono;
     private String direccion;
 
-    // Datos del pedido
     private String metodoEntrega;
     private String direccionEnvio;
     private BigDecimal costoEnvio;
     private List<ItemVentaDTO> items;
 
-    // Datos de facturación
     private String tipoComprobante; // BOLETA o FACTURA
     private String razonSocial;     // Solo para factura (opcional)
 

@@ -1,6 +1,5 @@
 /* Administración - Panel MySQL en Tiempo Real (ElectroHogar) */
 
-// Módulos destacados conectados con MySQL en tiempo real
 const adminSections = [
   ['resumen', '📊 Resumen General'],
   ['productos', '📦 1. Productos (Stock/Precios)'],
@@ -11,14 +10,12 @@ const adminSections = [
   ['usuarios', '👤 Usuarios / Personal']
 ];
 
-// Estado de sincronización en tiempo real
 let liveSyncTimer = null;
 let liveSyncActivo = true;
 let ultimaSincronizacion = 'Nunca';
 let cargandoSync = false;
 let modoBDActual = 'DESCONOCIDO'; // MYSQL o H2_MEMORIA (se consulta al servidor)
 
-// Datos cargados desde MySQL en memoria
 let datosMySQL = {
   productos: [],
   pedidos: [],
@@ -43,7 +40,6 @@ function renderAdmin() {
     `;
   }
 
-  // Iniciar temporizador de tiempo real si no está corriendo
   iniciarPollingEnVivo();
 
   let menu = lista('tpl-admin-menu', adminSections, function (s) {
@@ -101,9 +97,7 @@ function toggleLiveSync() {
 
 function iniciarPollingEnVivo() {
   if (liveSyncTimer) return;
-  // Carga inmediata
   sincronizarModuloActual(false);
-  // Polling cada 3 segundos
   liveSyncTimer = setInterval(function () {
     if (currentPage === 'admin' && liveSyncActivo && !cargandoSync) {
       sincronizarModuloActual(false);
@@ -118,7 +112,6 @@ function detenerPollingEnVivo() {
   }
 }
 
-// Sincroniza el módulo activo directamente con MySQL
 async function sincronizarModuloActual(forzarRender) {
   if (typeof API === 'undefined') return;
   cargandoSync = true;
@@ -126,7 +119,6 @@ async function sincronizarModuloActual(forzarRender) {
   try {
     const ahora = new Date().toLocaleTimeString();
 
-    // Consultar modo de base de datos (MySQL vs H2 en memoria)
     try {
       const estado = await API.obtenerEstadoConexion();
       if (estado && estado.modo && estado.modo !== modoBDActual) {
@@ -494,7 +486,6 @@ function actualizarDOMResumen(res) {
 // ACCIONES EN TIEMPO REAL DIRECTO A MYSQL
 // ===================================================================
 
-// 1. PRODUCTOS: Editar
 async function editarProductoMySQL(id) {
   const p = datosMySQL.productos.find(x => x.id === id) || (get('productos').find(x => x.id === id));
   if (!p) return;
@@ -523,7 +514,6 @@ async function editarProductoMySQL(id) {
   }
 }
 
-// 1. PRODUCTOS: Ajuste rápido de stock (+ / -)
 async function ajustarStockRapido(id, nombre, stockActual) {
   const cantidadStr = prompt(`⚡ Ajuste de stock para:\n"${nombre}"\n\nStock actual en MySQL: ${stockActual}\nIngresa la cantidad a SUMAR (ej: 5) o RESTAR (ej: -2):`);
   if (cantidadStr === null) return;
@@ -547,7 +537,6 @@ async function ajustarStockRapido(id, nombre, stockActual) {
   }
 }
 
-// 1. PRODUCTOS: Eliminar/Desactivar
 async function eliminarProductoMySQL(id) {
   if (!confirm(`¿Estás seguro de desactivar el producto #${id} de MySQL?`)) return;
   try {
@@ -560,7 +549,6 @@ async function eliminarProductoMySQL(id) {
   }
 }
 
-// 1. PRODUCTOS: Modal nuevo producto
 async function modalNuevoProducto() {
   const nombre = prompt('Nombre del producto:');
   if (!nombre) return;
@@ -593,7 +581,6 @@ async function modalNuevoProducto() {
   }
 }
 
-// 2. PEDIDOS: Cambiar Estado
 async function cambiarEstadoPedidoMySQL(id, nuevoEstado) {
   if (!nuevoEstado) return;
   try {
@@ -606,7 +593,6 @@ async function cambiarEstadoPedidoMySQL(id, nuevoEstado) {
   }
 }
 
-// 3. CLIENTES: Editar
 async function editarClienteMySQL(id) {
   const c = datosMySQL.clientes.find(x => x.id === id);
   if (!c) return;
@@ -634,7 +620,6 @@ async function editarClienteMySQL(id) {
   }
 }
 
-// 3. CLIENTES: Nuevo Cliente
 async function modalNuevoCliente() {
   const dni = prompt('Número de DNI / RUC:');
   if (!dni) return;
@@ -664,7 +649,6 @@ async function modalNuevoCliente() {
   }
 }
 
-// 4. KARDEX: Modal ajuste de stock
 async function modalAjusteStock() {
   const prods = datosMySQL.productos.length ? datosMySQL.productos : get('productos');
   const listaTexto = prods.map(p => `#${p.id}: ${p.nombre} (Stock: ${p.stock})`).join('\n');

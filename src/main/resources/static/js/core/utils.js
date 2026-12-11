@@ -1,6 +1,5 @@
 /* Funciones de ayuda */
 
-// Atajo para buscar un elemento
 function $(selector) {
   return document.querySelector(selector);
 }
@@ -10,7 +9,6 @@ function money(n) {
   return 'S/ ' + Number(n || 0).toFixed(2);
 }
 
-// Lee una lista guardada en localStorage
 function get(nombre, porDefecto = []) {
   try {
     let dato = JSON.parse(localStorage.getItem('efe_' + nombre));
@@ -20,12 +18,10 @@ function get(nombre, porDefecto = []) {
   }
 }
 
-// Guarda un dato en localStorage
 function set(nombre, valor) {
   localStorage.setItem('efe_' + nombre, JSON.stringify(valor));
 }
 
-// Genera un id único
 function uid() {
   return Date.now() + Math.floor(Math.random() * 1000);
 }
@@ -37,7 +33,6 @@ function esc(texto) {
   });
 }
 
-// Mensaje flotante que desaparece solo
 function toast(texto) {
   let el = $('#toast');
   el.textContent = texto;
@@ -46,7 +41,6 @@ function toast(texto) {
     el.classList.remove('show');
   }, 2400);
 }
-
 
 // Dibuja una plantilla HTML (las plantillas están en templates/).
 // {{campo}} se reemplaza con el valor escapado y {{{campo}}} con HTML ya armado.
@@ -65,7 +59,6 @@ function plantilla(id, datos = {}) {
   });
 }
 
-// Repite una plantilla por cada elemento de una lista
 function lista(id, items, convertir) {
   return items.map(function (item) {
     return plantilla(id, convertir ? convertir(item) : item);

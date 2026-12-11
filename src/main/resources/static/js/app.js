@@ -1,6 +1,5 @@
 /* Función render y arranque */
 
-// Dibuja la página actual dentro de <main id="app">
 function render() {
   updateHeader();
   let app = $('#app');
@@ -83,7 +82,6 @@ async function sincronizarConBackend(verbose) {
   }
 }
 
-// Arranque inicial limpio
 cargarDatosIniciales();
 render();
 sincronizarConBackend(true);

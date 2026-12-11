@@ -16,11 +16,9 @@ public interface ProductoRepository extends JpaRepository<Producto, Long> {
     List<Producto> findByMarcaIdAndActivoTrue(Long marcaId);
     List<Producto> findByNombreContainingIgnoreCaseAndActivoTrue(String query);
 
-    // Consulta para alertar stock bajo o agotado
     @Query("SELECT p FROM Producto p WHERE p.stock <= p.stockMinimo AND p.activo = true")
     List<Producto> findProductosConBajoStock();
 
-    // Contar productos con stock crítico
     @Query("SELECT COUNT(p) FROM Producto p WHERE p.stock <= p.stockMinimo AND p.activo = true")
     long countBajoStock();
 }

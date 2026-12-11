@@ -44,7 +44,6 @@ public class ProductoRestController {
             } else if (buscar != null && !buscar.isBlank()) {
                 productos = productoService.buscarPorTexto(buscar);
             } else {
-                // Los datos iniciales los crea DataInitializer al arrancar (un solo lugar)
                 productos = productoService.listarTodos();
             }
 

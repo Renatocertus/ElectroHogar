@@ -13,7 +13,6 @@ function esAdmin() {
   return u !== null && u.rol === 2;
 }
 
-// Cambia de página
 function go(pagina) {
   currentPage = pagina;
   render();
@@ -30,12 +29,10 @@ document.addEventListener('click', function (e) {
   }
 });
 
-// Menú hamburguesa (celular)
 $('#menuBtn').onclick = function () {
   $('#mainNav').classList.toggle('open');
 };
 
-// Buscador
 function doSearch() {
   if (currentPage === 'catalogo') {
     renderCatalog();
@@ -54,7 +51,6 @@ $('#searchInput').addEventListener('input', function () {
   if (currentPage === 'catalogo') renderCatalog();
 });
 
-// Actualiza la cabecera (carrito, nombre de usuario, menú admin)
 function updateHeader() {
   let u = user();
   let cantidad = 0;

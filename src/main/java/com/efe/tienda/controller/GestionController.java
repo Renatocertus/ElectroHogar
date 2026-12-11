@@ -37,8 +37,6 @@ public class GestionController {
         this.clienteService = clienteService;
     }
 
-    // ===================== CATEGORÍAS =====================
-
     @GetMapping("/categorias")
     public String categorias(Model model) {
         if (!model.containsAttribute("categoriaForm")) {
@@ -67,8 +65,6 @@ public class GestionController {
         redirect.addFlashAttribute("mensaje", "Categoría \"" + form.getNombre().trim() + "\" registrada en la base de datos.");
         return "redirect:/gestion/categorias";
     }
-
-    // ===================== CLIENTES =====================
 
     @GetMapping("/clientes")
     public String clientes(Model model) {

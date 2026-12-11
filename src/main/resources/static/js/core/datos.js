@@ -10,7 +10,6 @@ const productImages = {
   6: 'imagenes/productos/iphone-13.jpg'
 };
 
-// Fotos extra del Galaxy A55 (galería del detalle)
 const a55Photos = [
   'imagenes/productos/a55-frontal-con-ficha.jpg',
   'imagenes/productos/a55-trasera.jpg',
@@ -20,13 +19,11 @@ const a55Photos = [
   'imagenes/productos/a55-detalle-camaras.jpg'
 ];
 
-// Fotos de un producto: el A55 tiene 6, los demás solo una
 function fotosDe(p) {
   if (p.sku === 'EFE-001') return a55Photos;
   return [p.imagenUrl || productImages[p.id] || 'imagenes/productos/laptop-lenovo.jpg'];
 }
 
-// Crea los datos de ejemplo solo la primera vez
 function cargarDatosIniciales() {
   if (!get('roles').length) {
     set('roles', [
@@ -84,7 +81,6 @@ function cargarDatosIniciales() {
     ]);
   }
 
-  // Tablas que empiezan vacías
   let vacias = ['clientes', 'direcciones', 'carritos', 'carritoDetalle', 'pedidos', 'pedidoDetalle', 'adicionales', 'inventario'];
   vacias.forEach(function (nombre) {
     if (localStorage.getItem('efe_' + nombre) === null) {

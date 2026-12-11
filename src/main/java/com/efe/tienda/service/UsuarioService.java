@@ -28,7 +28,6 @@ public class UsuarioService {
         this.clienteRepository = clienteRepository;
     }
 
-    /** Valida el correo y la contraseña contra la BD y devuelve los datos de la sesión. */
     public Optional<SesionDTO> iniciarSesion(String correo, String password) {
         if (correo == null || password == null) return Optional.empty();
         return login(correo.trim().toLowerCase(), password)

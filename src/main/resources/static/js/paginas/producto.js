@@ -59,7 +59,6 @@ function renderProductPage() {
   });
 }
 
-// Cambia la foto grande al hacer clic en una miniatura
 function changeProductPhoto(indice) {
   let foto = $('#mainProductPhoto');
   if (!foto || !fotosActuales[indice]) return;

@@ -54,7 +54,6 @@ const API = {
     }
   },
 
-  // 1. Catálogo y Productos
   async listarProductos(categoriaId, busqueda) {
     let url = '/api/productos';
     const params = [];
@@ -98,7 +97,6 @@ const API = {
     return await this.get(url);
   },
 
-  // 2. Ventas y Facturación
   async procesarVenta(ventaData) {
     return await this.post('/api/ventas/procesar', ventaData);
   },
@@ -117,7 +115,6 @@ const API = {
     return await this.get('/api/ventas/comprobantes');
   },
 
-  // 3. Clientes (MySQL)
   async listarClientes() {
     return await this.get('/api/clientes');
   },
@@ -130,7 +127,6 @@ const API = {
     return await this.post('/api/clientes', clienteData);
   },
 
-  // 4. Usuarios, Seguridad y Personal
   async login(username, password) {
     return await this.post('/api/usuarios/login', { username, password });
   },
@@ -147,7 +143,6 @@ const API = {
     return await this.get('/api/usuarios/personal');
   },
 
-  // 4. Dashboard y Estado
   async obtenerDashboard() {
     return await this.get('/api/dashboard/resumen');
   },

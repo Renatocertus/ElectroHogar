@@ -47,7 +47,6 @@ public class VentaService {
             throw new IllegalArgumentException("Debe indicar el número de documento del cliente.");
         }
 
-        // 1. Registrar o recuperar el Cliente
         Cliente cliente = clienteRepository.findByNumeroDocumento(dto.getNumeroDocumento())
                 .orElseGet(() -> {
                     Cliente nuevo = new Cliente();
@@ -61,7 +60,6 @@ public class VentaService {
                     return clienteRepository.save(nuevo);
                 });
 
-        // 2. Generar Código único de Pedido
         String codigoPedido = "PED-" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmssSSS"))
                 + "-" + (int) (Math.random() * 90 + 10);
 
@@ -70,7 +68,6 @@ public class VentaService {
         pedido.setCliente(cliente);
         pedido.setMetodoEntrega(dto.getMetodoEntrega() != null ? dto.getMetodoEntrega() : "Delivery");
         pedido.setDireccionEnvio(dto.getDireccionEnvio() != null ? dto.getDireccionEnvio() : dto.getDireccion());
-        // El costo de envío nunca puede ser negativo
         BigDecimal envio = dto.getCostoEnvio() != null ? dto.getCostoEnvio() : BigDecimal.ZERO;
         pedido.setCostoEnvio(envio.max(BigDecimal.ZERO));
         pedido.setFechaEmision(LocalDateTime.now());
@@ -78,7 +75,6 @@ public class VentaService {
 
         BigDecimal subtotalAcumulado = BigDecimal.ZERO;
 
-        // 3. Procesar Items y Descontar Stock
         for (ItemVentaDTO itemDTO : dto.getItems()) {
             Producto producto = productoRepository.findById(itemDTO.getProductoId())
                     .orElseThrow(() -> new IllegalArgumentException("Producto ID " + itemDTO.getProductoId() + " no encontrado."));
@@ -98,7 +94,6 @@ public class VentaService {
             producto.setStock(nuevoStock);
             productoRepository.save(producto);
 
-            // Registrar movimiento de salida en kardex
             MovimientoStock kardex = new MovimientoStock();
             kardex.setProducto(producto);
             kardex.setTipo("SALIDA");
@@ -110,7 +105,6 @@ public class VentaService {
             kardex.setFechaMovimiento(LocalDateTime.now());
             movimientoStockRepository.save(kardex);
 
-            // Calcular precio considerando si tiene oferta activa
             BigDecimal precioEfectivo = (producto.getOferta() != null && producto.getOferta().compareTo(BigDecimal.ZERO) > 0)
                     ? producto.getOferta()
                     : producto.getPrecio();
@@ -127,7 +121,6 @@ public class VentaService {
             pedido.getDetalles().add(detalle);
         }
 
-        // 4. Cálculos tributarios (IGV 18% Perú)
         // Los precios y el envío ya incluyen IGV: se desglosa sobre el total, así base + IGV = total
         BigDecimal totalConEnvio = subtotalAcumulado.add(pedido.getCostoEnvio());
         BigDecimal baseImponible = totalConEnvio.divide(BigDecimal.valueOf(1.18), 2, RoundingMode.HALF_UP);
@@ -139,7 +132,7 @@ public class VentaService {
 
         Pedido pedidoGuardado = pedidoRepository.save(pedido);
 
-        // 5. Facturación Electrónica (HERENCIA + POLIMORFISMO)
+        // Facturación electrónica (HERENCIA + POLIMORFISMO)
         //    Se crea una Boleta o una Factura; ambas son un Comprobante.
         //    Cada subclase aporta su serie y su regla de validación del documento.
         Comprobante comprobante = crearComprobante(dto.getTipoComprobante());

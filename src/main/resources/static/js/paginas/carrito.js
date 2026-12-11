@@ -1,6 +1,5 @@
 /* Carrito */
 
-// Busca el carrito activo del usuario (o null)
 function carritoActivo(u) {
   return get('carritos').find(function (c) {
     return c.usuario === u.id && c.estado === 'Activo';
@@ -18,7 +17,6 @@ function addCart(id, cantidad = 1) {
   let producto = get('productos').find(function (p) { return p.id === id; });
   if (!producto) return;
 
-  // Si no tiene carrito activo, se crea uno
   let carrito = carritoActivo(u);
   if (!carrito) {
     carrito = { id: uid(), usuario: u.id, estado: 'Activo' };
@@ -46,7 +44,6 @@ function addCart(id, cantidad = 1) {
   toast('Producto agregado al carrito');
 }
 
-// Devuelve las líneas del carrito con los datos del producto
 function lineasDelCarrito(u) {
   let carrito = carritoActivo(u);
   if (!carrito) return [];

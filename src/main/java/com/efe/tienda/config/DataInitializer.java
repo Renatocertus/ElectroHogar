@@ -32,7 +32,6 @@ public class DataInitializer implements CommandLineRunner {
     @Override
     public void run(String... args) {
         try {
-            // 1. Roles iniciales
             if (rolRepository.count() == 0) {
                 rolRepository.saveAll(List.of(
                         new Rol(null, "ROLE_ADMIN", "Administrador total del sistema"),
@@ -42,7 +41,6 @@ public class DataInitializer implements CommandLineRunner {
                 ));
             }
 
-            // 2. Personal y Administrador inicial
             if (usuarioRepository.count() == 0) {
                 Rol adminRol = rolRepository.findByNombre("ROLE_ADMIN").orElseGet(() -> rolRepository.save(new Rol(null, "ROLE_ADMIN", "Administrador")));
                 Rol vendedorRol = rolRepository.findByNombre("ROLE_VENDEDOR").orElseGet(() -> rolRepository.save(new Rol(null, "ROLE_VENDEDOR", "Vendedor")));
@@ -72,7 +70,6 @@ public class DataInitializer implements CommandLineRunner {
                 usuarioRepository.save(vendedor);
             }
 
-            // 3. Categorías iniciales
             if (categoriaRepository.count() == 0) {
                 categoriaRepository.saveAll(List.of(
                         new Categoria("CEL", "Celulares", "Smartphones y accesorios móviles", "📱"),
@@ -83,7 +80,6 @@ public class DataInitializer implements CommandLineRunner {
                 ));
             }
 
-            // 4. Marcas iniciales
             if (marcaRepository.count() == 0) {
                 marcaRepository.saveAll(List.of(
                         new Marca(null, "Samsung"),
@@ -95,7 +91,6 @@ public class DataInitializer implements CommandLineRunner {
                 ));
             }
 
-            // 5. Productos iniciales
             if (productoRepository.count() == 0) {
                 Categoria catCelulares = categoriaRepository.findByNombre("Celulares").orElse(null);
                 Categoria catLaptops = categoriaRepository.findByNombre("Laptops").orElse(null);

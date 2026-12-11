@@ -1,6 +1,5 @@
 /* Sesión (login y registro) conectados a la base de datos */
 
-// Muestra el formulario de login o de registro
 function formPage(tipo) {
   return plantilla(tipo === 'registro' ? 'tpl-registro' : 'tpl-login');
 }

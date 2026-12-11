@@ -29,7 +29,6 @@ public class CategoriaService {
         return categoriaRepository.existsByNombreIgnoreCase(nombre.trim());
     }
 
-    /** Convierte el formulario en entidad y lo guarda en la base de datos. */
     @Transactional
     public Categoria registrar(CategoriaForm form) {
         Categoria categoria = new Categoria(

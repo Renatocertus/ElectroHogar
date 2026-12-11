@@ -5,7 +5,6 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
-/** Datos del formulario "Crear cuenta" de la tienda. */
 public class RegistroClienteDTO {
 
     @NotBlank(message = "El nombre es obligatorio")

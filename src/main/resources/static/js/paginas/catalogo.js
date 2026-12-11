@@ -7,7 +7,6 @@ function renderCatalogPage() {
   return plantilla('tpl-catalogo', { categorias: categorias });
 }
 
-// Muestra los productos según el buscador y la categoría elegida
 function renderCatalog() {
   let texto = $('#searchInput').value.toLowerCase();
   let categoria = $('#categoryFilter') ? $('#categoryFilter').value : '';

@@ -55,7 +55,6 @@ public class DataSourceConfig {
                 mysqlConfig.setPoolName("MySQL-Cloud-Pool");
 
                 mysqlDs = new HikariDataSource(mysqlConfig);
-                // Prueba real de conexión a MySQL
                 try (Connection conn = mysqlDs.getConnection()) {
                     MODO_ACTUAL = "MYSQL";
                     log.info("==================================================================");
@@ -73,11 +72,7 @@ public class DataSourceConfig {
             log.warn("⚠️ No se pudo conectar a {}:{} (Host inalcanzable o sin conexión a internet).", hp.host, hp.port);
         }
 
-        // ==================================================================
-        // MODO RESPALDO: BASE DE DATOS EN MEMORIA (H2)
-        // Permite que la aplicación levante y funcione al 100% en cualquier
-        // computadora (como la de tu amigo o profesor) sin instalar MySQL.
-        // ==================================================================
+        // Respaldo: si MySQL no responde, la aplicación arranca con H2 en memoria
         MODO_ACTUAL = "H2_MEMORIA";
         log.info("==================================================================");
         log.info("🚀 [MODO DE RESPALDO ACTIVO: H2 DATABASE EN MEMORIA]");

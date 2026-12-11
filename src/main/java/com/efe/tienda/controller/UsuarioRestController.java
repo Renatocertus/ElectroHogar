@@ -37,7 +37,6 @@ public class UsuarioRestController {
                         .body(Map.of("error", "Credenciales incorrectas o usuario inactivo")));
     }
 
-    /** Registro de clientes desde el formulario "Crear cuenta" de la tienda. */
     @PostMapping("/registro-cliente")
     public ResponseEntity<?> registrarCliente(@Valid @RequestBody RegistroClienteDTO dto, BindingResult errores) {
         if (errores.hasErrors()) {
