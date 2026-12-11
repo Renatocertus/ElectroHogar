@@ -7,8 +7,8 @@
 --   3. Clientes, Ventas y Facturación (Clientes, Pedidos, Detalle, Comprobantes)
 -- ===================================================================
 
-CREATE DATABASE IF NOT EXISTS tienda_efe CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE tienda_efe;
+CREATE DATABASE IF NOT EXISTS ElectroHogar CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE ElectroHogar;
 
 -- -------------------------------------------------------------------
 -- 1. MÓDULO DE SEGURIDAD, PERSONAL Y ACCESOS

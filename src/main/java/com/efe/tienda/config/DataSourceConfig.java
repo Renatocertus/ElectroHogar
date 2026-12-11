@@ -36,25 +36,25 @@ public class DataSourceConfig {
         HostPort hp = extraerHostYPuerto(mysqlUrl);
         log.info("🔍 [DIAGNÓSTICO INICIAL]: Verificando conexión a servidor MySQL en {}:{}...", hp.host, hp.port);
 
-        boolean puertoAbierto = verificarPuerto(hp.host, hp.port, 2500);
+        boolean puertoAbierto = verificarPuerto(hp.host, hp.port, 5000);
 
         if (puertoAbierto) {
+            HikariDataSource mysqlDs = null;
             try {
                 HikariConfig mysqlConfig = new HikariConfig();
                 mysqlConfig.setDriverClassName("com.mysql.cj.jdbc.Driver");
                 mysqlConfig.setJdbcUrl(mysqlUrl);
                 mysqlConfig.setUsername(mysqlUsername);
                 mysqlConfig.setPassword(mysqlPassword);
-                mysqlConfig.setConnectionTimeout(5000);
-                // Clever Cloud plan gratuito permite máximo 5 conexiones totales
-                // Limitamos Spring Boot a máximo 3 para no saturar el servidor
-                mysqlConfig.setMaximumPoolSize(3);
+                mysqlConfig.setConnectionTimeout(15000);
+                // TiDB Cloud (Starter) admite muchas conexiones; 8 es suficiente para la tienda
+                mysqlConfig.setMaximumPoolSize(8);
                 mysqlConfig.setMinimumIdle(1);
-                mysqlConfig.setIdleTimeout(30000);
-                mysqlConfig.setMaxLifetime(60000);
+                mysqlConfig.setIdleTimeout(60000);
+                mysqlConfig.setMaxLifetime(300000);
                 mysqlConfig.setPoolName("MySQL-Cloud-Pool");
 
-                HikariDataSource mysqlDs = new HikariDataSource(mysqlConfig);
+                mysqlDs = new HikariDataSource(mysqlConfig);
                 // Prueba real de conexión a MySQL
                 try (Connection conn = mysqlDs.getConnection()) {
                     MODO_ACTUAL = "MYSQL";
@@ -66,6 +66,7 @@ public class DataSourceConfig {
                     return mysqlDs;
                 }
             } catch (Exception e) {
+                if (mysqlDs != null) mysqlDs.close();   // libera el pool si no se pudo conectar
                 log.warn("⚠️ Servidor MySQL detectado en {}:{} pero no se pudo autenticar: {}", hp.host, hp.port, e.getMessage());
             }
         } else {

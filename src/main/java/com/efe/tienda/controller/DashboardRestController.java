@@ -29,7 +29,7 @@ public class DashboardRestController {
     public ResponseEntity<Map<String, String>> obtenerEstadoConexion() {
         String modo = DataSourceConfig.MODO_ACTUAL;
         String desc = "MYSQL".equalsIgnoreCase(modo)
-                ? "Conectado a MySQL 8.0 en tiempo real (localhost:3306)"
+                ? "Conectado a MySQL en la nube (TiDB Cloud)"
                 : "Operando con Base de Datos H2 en Memoria (Modo Autónomo Resiliente)";
         return ResponseEntity.ok(Map.of(
                 "modo", modo,

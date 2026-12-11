@@ -44,11 +44,8 @@ public class ProductoRestController {
             } else if (buscar != null && !buscar.isBlank()) {
                 productos = productoService.buscarPorTexto(buscar);
             } else {
+                // Los datos iniciales los crea DataInitializer al arrancar (un solo lugar)
                 productos = productoService.listarTodos();
-                if (productos.isEmpty()) {
-                    System.out.println("🌱 Base de datos vacía. Sembrando 6 productos iniciales automáticamente...");
-                    productos = productoService.inicializarCatalogoInicial();
-                }
             }
 
             List<ProductoDTO> dtos = productos.stream()
