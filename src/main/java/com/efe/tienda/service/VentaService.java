@@ -128,9 +128,10 @@ public class VentaService {
         }
 
         // 4. Cálculos tributarios (IGV 18% Perú)
-        BigDecimal baseImponible = subtotalAcumulado.divide(BigDecimal.valueOf(1.18), 2, RoundingMode.HALF_UP);
-        BigDecimal igv = subtotalAcumulado.subtract(baseImponible);
+        // Los precios y el envío ya incluyen IGV: se desglosa sobre el total, así base + IGV = total
         BigDecimal totalConEnvio = subtotalAcumulado.add(pedido.getCostoEnvio());
+        BigDecimal baseImponible = totalConEnvio.divide(BigDecimal.valueOf(1.18), 2, RoundingMode.HALF_UP);
+        BigDecimal igv = totalConEnvio.subtract(baseImponible);
 
         pedido.setSubtotal(baseImponible);
         pedido.setIgv(igv);

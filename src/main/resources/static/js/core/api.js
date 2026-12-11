@@ -88,7 +88,7 @@ const API = {
       tipo: tipo, // ENTRADA, SALIDA, AJUSTE
       cantidad: cantidad,
       motivo: motivo,
-      usuarioResponsable: (getUsuarioActual() || {}).nombres || 'Admin'
+      usuarioResponsable: (user() || {}).nombres || 'Admin'
     });
   },
 
