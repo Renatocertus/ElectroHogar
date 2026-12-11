@@ -4,7 +4,7 @@ services:
     name: electrohogar
     runtime: docker
     plan: free
-    region: oregon
+    region: virginia   # la más cercana a TiDB en Sao Paulo
     healthCheckPath: /
     envVars:
       - key: DB_URL
