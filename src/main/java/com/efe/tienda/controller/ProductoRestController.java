@@ -1,5 +1,6 @@
 package com.efe.tienda.controller;
 
+import com.efe.tienda.dto.CategoriaForm;
 import com.efe.tienda.dto.MovimientoStockDTO;
 import com.efe.tienda.dto.ProductoDTO;
 import com.efe.tienda.dto.StockAjusteDTO;
@@ -7,7 +8,11 @@ import com.efe.tienda.model.Categoria;
 import com.efe.tienda.model.Marca;
 import com.efe.tienda.model.MovimientoStock;
 import com.efe.tienda.model.Producto;
+import com.efe.tienda.service.CategoriaService;
 import com.efe.tienda.service.ProductoService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.validation.BindingResult;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -29,9 +34,11 @@ import java.util.stream.Collectors;
 public class ProductoRestController {
 
     private final ProductoService productoService;
+    private final CategoriaService categoriaService;
 
-    public ProductoRestController(ProductoService productoService) {
+    public ProductoRestController(ProductoService productoService, CategoriaService categoriaService) {
         this.productoService = productoService;
+        this.categoriaService = categoriaService;
     }
 
     @GetMapping
@@ -117,6 +124,21 @@ public class ProductoRestController {
     @GetMapping("/categorias")
     public List<Categoria> categorias() {
         return productoService.listarCategorias();
+    }
+
+    /** Registro de categorías desde el panel de administración (pestaña 6). */
+    @PostMapping("/categorias")
+    public ResponseEntity<?> crearCategoria(@Valid @RequestBody CategoriaForm form, BindingResult errores) {
+        if (errores.hasErrors()) {
+            return ResponseEntity.badRequest().body(Map.of("error", errores.getFieldErrors().get(0).getDefaultMessage()));
+        }
+        if (categoriaService.existeCodigo(form.getCodigo())) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Ya existe una categoría con ese código"));
+        }
+        if (categoriaService.existeNombre(form.getNombre())) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Ya existe una categoría con ese nombre"));
+        }
+        return ResponseEntity.status(HttpStatus.CREATED).body(categoriaService.registrar(form));
     }
 
     @GetMapping("/marcas")

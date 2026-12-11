@@ -1,5 +1,5 @@
 /* ---------------------------------------------------------------------
-   PÁGINAS DE GESTIÓN (Thymeleaf, sin JavaScript)
+   PÁGINAS GENERADAS EN EL SERVIDOR (registro y formulario prueba, sin JavaScript)
    --------------------------------------------------------------------- */
 .g-topbar {
   display: flex;
@@ -156,3 +156,7 @@
   .g-grid { grid-template-columns: 1fr; }
   .g-topbar { flex-direction: column; align-items: flex-start; padding: 14px 18px; }
 }
+
+.g-centro { max-width: 640px; }
+.g-pie { margin: 16px 0 0; text-align: center; color: var(--muted); font-size: 14px; }
+.g-pie a { color: var(--blue); font-weight: 700; }

@@ -152,6 +152,22 @@ CREATE TABLE IF NOT EXISTS comprobantes (
 );
 
 -- -------------------------------------------------------------------
+-- 4. FORMULARIO PRUEBA (atención veterinaria, sin relación con la tienda)
+-- -------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS tabla_prueba (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    nombre_cliente VARCHAR(100) NOT NULL,
+    telefono_cliente VARCHAR(20),
+    nombre_mascota VARCHAR(60) NOT NULL,
+    especie VARCHAR(40) NOT NULL,
+    raza VARCHAR(60) NOT NULL,
+    edad VARCHAR(30),
+    motivo_consulta VARCHAR(200) NOT NULL,
+    fecha_registro TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- -------------------------------------------------------------------
 -- DATOS INICIALES SEMILLA (SEED DATA)
 -- -------------------------------------------------------------------
 

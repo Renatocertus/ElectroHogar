@@ -7,6 +7,7 @@ const adminSections = [
   ['clientes', '👥 3. Clientes'],
   ['inventario', '📋 4. Movimientos Stock (Kardex)'],
   ['comprobantes', '🧾 5. Comprobantes SUNAT'],
+  ['categorias', '🏷️ 6. Categorías'],
   ['usuarios', '👤 Usuarios / Personal']
 ];
 
@@ -23,6 +24,7 @@ let datosMySQL = {
   inventario: [],
   comprobantes: [],
   usuarios: [],
+  categorias: [],
   resumen: null
 };
 
@@ -176,6 +178,13 @@ async function sincronizarModuloActual(forzarRender) {
         datosMySQL.inventario = movs;
         ultimaSincronizacion = ahora;
         if (forzarRender || currentPage === 'admin') actualizarDOMTabla('inventario');
+      }
+    } else if (adminTab === 'categorias') {
+      const cats = await API.get('/api/productos/categorias');
+      if (cats) {
+        datosMySQL.categorias = cats;
+        ultimaSincronizacion = ahora;
+        if (forzarRender || currentPage === 'admin') actualizarDOMCategorias();
       }
     } else if (adminTab === 'usuarios') {
       const usrs = await API.get('/api/usuarios');
@@ -398,6 +407,32 @@ function adminContent() {
     });
   }
 
+  // TABLA 6: CATEGORÍAS (formulario para registrar una nueva categoría)
+  if (adminTab === 'categorias') {
+    return `
+      <div class="panel">
+        <div class="toolbar">
+          <div>
+            <h2>🏷️ Tabla: categorias (MySQL)</h2>
+            <p class="muted">Registra una categoría con su código y descripción. Aparece de inmediato en el catálogo.</p>
+          </div>
+        </div>
+        <form id="formCategoria" class="row g-2 align-items-end mb-3" onsubmit="guardarCategoriaAdmin(event)">
+          <div class="col-md-2"><label class="form-label small fw-bold">Código</label><input name="codigo" class="form-control" maxlength="10" placeholder="GAM" required></div>
+          <div class="col-md-3"><label class="form-label small fw-bold">Nombre</label><input name="nombre" class="form-control" maxlength="100" placeholder="Gaming" required></div>
+          <div class="col-md-5"><label class="form-label small fw-bold">Descripción</label><input name="descripcion" class="form-control" maxlength="255" placeholder="Consolas y accesorios" required></div>
+          <div class="col-md-2"><button class="btn btn-primary w-100">Guardar</button></div>
+        </form>
+        <div class="table-wrap table-responsive">
+          <table class="realtime-table table table-striped table-hover align-middle">
+            <thead class="table-dark"><tr><th>ID</th><th>Código</th><th>Nombre</th><th>Descripción</th></tr></thead>
+            <tbody id="tablaCategorias">${filasCategorias()}</tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
   // TABLA: USUARIOS (cuentas de clientes y personal)
   if (adminTab === 'usuarios') {
     const usrs = datosMySQL.usuarios || [];
@@ -467,6 +502,40 @@ function actualizarDOMTabla(modulo) {
   const container = document.getElementById('adminContent');
   if (container) {
     container.innerHTML = adminContent();
+  }
+}
+
+function filasCategorias() {
+  const cats = datosMySQL.categorias || [];
+  if (!cats.length) return '<tr><td colspan="4" class="text-center py-4 text-muted">Cargando categorías...</td></tr>';
+  return cats.map(c => `
+    <tr>
+      <td>#${c.id}</td>
+      <td><code>${esc(c.codigo || '-')}</code></td>
+      <td><b>${esc(c.nombre)}</b></td>
+      <td>${esc(c.descripcion || '-')}</td>
+    </tr>`).join('');
+}
+
+// Solo refresca la tabla para no borrar lo que se está escribiendo en el formulario
+function actualizarDOMCategorias() {
+  if (adminTab !== 'categorias') return;
+  const cuerpo = document.getElementById('tablaCategorias');
+  if (cuerpo) cuerpo.innerHTML = filasCategorias();
+  else actualizarDOMTabla('categorias');
+}
+
+async function guardarCategoriaAdmin(e) {
+  e.preventDefault();
+  const datos = Object.fromEntries(new FormData(e.target));
+  try {
+    await API.crearCategoria({ codigo: datos.codigo.trim(), nombre: datos.nombre.trim(), descripcion: datos.descripcion.trim() });
+    toast('✅ Categoría registrada en MySQL');
+    e.target.reset();
+    await sincronizarModuloActual(true);
+    if (typeof sincronizarConBackend === 'function') sincronizarConBackend();
+  } catch (err) {
+    toast(mensajeDeError(err));
   }
 }
 

@@ -73,9 +73,9 @@ function updateHeader() {
     $('#accountArea').innerHTML = plantilla('tpl-cuenta-visitante');
   }
 
-  // Un cliente solo ve la tienda; Administración y Gestión se muestran al visitante
+  // Un cliente solo ve la tienda; Administración y Formulario prueba se muestran al visitante
   // (para el acceso demo) y al administrador
   let verGestion = !u || esAdmin();
   $('#adminNav').classList.toggle('hidden', !verGestion);
-  $('#gestionNav').classList.toggle('hidden', !verGestion);
+  $('#pruebaNav').classList.toggle('hidden', !verGestion);
 }

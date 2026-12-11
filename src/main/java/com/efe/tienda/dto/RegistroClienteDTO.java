@@ -19,6 +19,10 @@ public class RegistroClienteDTO {
     @Pattern(regexp = "\\d{8}", message = "El DNI debe tener 8 dígitos")
     private String dni;
 
+    @NotBlank(message = "Seleccione el sexo")
+    @Pattern(regexp = "M|F|O", message = "Sexo no válido")
+    private String sexo;
+
     @Pattern(regexp = "^$|\\d{9}", message = "El celular debe tener 9 dígitos")
     private String telefono;
 
@@ -36,6 +40,8 @@ public class RegistroClienteDTO {
     public void setApellidos(String apellidos) { this.apellidos = apellidos; }
     public String getDni() { return dni; }
     public void setDni(String dni) { this.dni = dni; }
+    public String getSexo() { return sexo; }
+    public void setSexo(String sexo) { this.sexo = sexo; }
     public String getTelefono() { return telefono; }
     public void setTelefono(String telefono) { this.telefono = telefono; }
     public String getCorreo() { return correo; }

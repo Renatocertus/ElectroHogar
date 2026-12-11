@@ -1,0 +1,17 @@
+<!-- Fragmentos de las páginas generadas en el servidor (sin JavaScript) -->
+<head th:fragment="head(titulo)">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${titulo} + ' | ElectroHogar'">ElectroHogar</title>
+  <link rel="stylesheet" th:href="@{/css/base.css}">
+  <link rel="stylesheet" th:href="@{/css/paginas/formularios-servidor.css}">
+</head>
+
+<header th:fragment="cabecera(activo)" class="g-topbar">
+  <a class="g-brand" th:href="@{/}">Electro<b>HOGAR</b></a>
+  <nav class="g-nav">
+    <a th:href="@{/}">← Volver a la tienda</a>
+    <a th:href="@{/registro}" th:classappend="${activo == 'registro'} ? 'active'">Crear cuenta</a>
+    <a th:href="@{/formulario-prueba}" th:classappend="${activo == 'prueba'} ? 'active'">Formulario prueba</a>
+  </nav>
+</header>

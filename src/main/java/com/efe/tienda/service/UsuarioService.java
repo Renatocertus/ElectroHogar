@@ -34,6 +34,15 @@ public class UsuarioService {
                 .map(u -> new SesionDTO(u, clienteRepository.findByUsuarioId(u.getId()).orElse(null)));
     }
 
+    public boolean existeCorreo(String correo) {
+        return correo != null && usuarioRepository.existsByUsername(correo.trim().toLowerCase());
+    }
+
+    public boolean existeCuentaConDni(String dni) {
+        return dni != null && clienteRepository.findByNumeroDocumento(dni.trim())
+                .map(c -> c.getUsuario() != null).orElse(false);
+    }
+
     /**
      * Registro desde "Crear cuenta": crea el Usuario (rol CLIENTE) y su Cliente con el DNI.
      * Si el DNI ya existía como cliente sin cuenta (por ejemplo, registrado en Gestión), se vincula.
@@ -71,6 +80,7 @@ public class UsuarioService {
         cliente.setApellidos(usuario.getApellidos());
         cliente.setCorreo(correo);
         cliente.setTelefono(dto.getTelefono());
+        cliente.setSexo(dto.getSexo());
         cliente.setUsuario(usuario);
         cliente = clienteRepository.save(cliente);
 

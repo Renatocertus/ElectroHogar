@@ -1,33 +1,20 @@
-/* Sesión (login y registro) conectados a la base de datos */
+/* Inicio de sesión contra la base de datos (el registro es la página /registro, sin JavaScript) */
 
-function formPage(tipo) {
-  return plantilla(tipo === 'registro' ? 'tpl-registro' : 'tpl-login');
+function formPage() {
+  return plantilla('tpl-login');
 }
 
-async function authSubmit(e, esRegistro) {
+async function authSubmit(e) {
   e.preventDefault();
   let datos = Object.fromEntries(new FormData(e.target));
   let boton = e.target.querySelector('button');
   if (boton) boton.disabled = true;
 
   try {
-    let respuesta;
-    if (esRegistro) {
-      // Crea el usuario (rol CLIENTE) y su ficha de cliente en la BD
-      respuesta = await API.registrarCliente({
-        nombres: datos.nombres.trim(),
-        apellidos: datos.apellidos.trim(),
-        dni: datos.dni.trim(),
-        telefono: (datos.telefono || '').trim(),
-        correo: datos.correo.trim().toLowerCase(),
-        password: datos.password
-      });
-    } else {
-      // Valida correo y contraseña contra la BD
-      respuesta = await API.login(datos.correo.trim().toLowerCase(), datos.password);
-    }
+    // Valida correo y contraseña contra la BD
+    let respuesta = await API.login(datos.correo.trim().toLowerCase(), datos.password);
     set('sesionUsuario', respuesta.usuario);
-    toast(esRegistro ? 'Cuenta creada correctamente' : 'Bienvenido, ' + respuesta.usuario.nombres);
+    toast('Bienvenido, ' + respuesta.usuario.nombres);
     go('inicio');
   } catch (err) {
     if (boton) boton.disabled = false;

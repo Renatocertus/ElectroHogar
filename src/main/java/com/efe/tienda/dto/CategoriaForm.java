@@ -5,9 +5,8 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 /**
- * Datos que llegan desde el formulario HTML de categorías (Thymeleaf).
- * Las anotaciones de Bean Validation se revisan en el servidor con @Valid,
- * sin usar JavaScript en el navegador.
+ * Datos de una nueva categoría (pestaña 6 del panel de administración).
+ * Las anotaciones de Bean Validation se revisan en el servidor con @Valid.
  */
 public class CategoriaForm {
 

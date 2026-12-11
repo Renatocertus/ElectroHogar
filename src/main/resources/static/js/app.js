@@ -14,11 +14,12 @@ function render() {
   } else if (currentPage === 'producto') {
     app.innerHTML = renderProductPage();
 
-  } else if (currentPage === 'login' || currentPage === 'registro') {
-    app.innerHTML = formPage(currentPage);
-    $('#authForm').onsubmit = function (e) {
-      authSubmit(e, currentPage === 'registro');
-    };
+  } else if (currentPage === 'registro') {
+    window.location.href = '/registro';
+
+  } else if (currentPage === 'login') {
+    app.innerHTML = formPage();
+    $('#authForm').onsubmit = authSubmit;
 
   } else if (currentPage === 'carrito') {
     app.innerHTML = renderCart();
@@ -83,5 +84,15 @@ async function sincronizarConBackend(verbose) {
 }
 
 cargarDatosIniciales();
+
+// Al volver de la página /registro (formulario del servidor) se abre el inicio de sesión
+let parametros = new URLSearchParams(window.location.search);
+if (parametros.has('registro') || parametros.has('login')) {
+  currentPage = 'login';
+  history.replaceState(null, '', '/');
+}
 render();
+if (parametros.get('registro') === 'ok') {
+  toast('Cuenta creada correctamente. Inicia sesión.');
+}
 sincronizarConBackend(true);

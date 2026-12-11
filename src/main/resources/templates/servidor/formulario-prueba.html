@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{servidor/comunes :: head('Formulario prueba')}"></head>
+<body>
+  <header th:replace="~{servidor/comunes :: cabecera('prueba')}"></header>
+
+  <main class="g-wrap">
+    <div class="g-header">
+      <span class="eyebrow">FORMULARIO PRUEBA</span>
+      <h1>Atención veterinaria</h1>
+      <p>Formulario de práctica sin JavaScript. Cada registro se guarda en la tabla <b>tabla_prueba</b> de la base de datos.</p>
+    </div>
+
+    <div class="g-alert" th:if="${mensaje}" th:text="${mensaje}">Registro guardado</div>
+
+    <div class="g-grid">
+      <section class="g-card">
+        <h2>Nuevo registro</h2>
+        <p class="sub">El teléfono y la edad son opcionales.</p>
+
+        <form th:action="@{/formulario-prueba}" th:object="${pruebaForm}" method="post" novalidate>
+          <div class="g-field" th:classappend="${#fields.hasErrors('nombreCliente')} ? 'has-error'">
+            <label for="nombreCliente">Nombre del cliente</label>
+            <input id="nombreCliente" th:field="*{nombreCliente}" maxlength="100">
+            <span class="g-error" th:if="${#fields.hasErrors('nombreCliente')}" th:errors="*{nombreCliente}"></span>
+          </div>
+          <div class="g-field" th:classappend="${#fields.hasErrors('telefonoCliente')} ? 'has-error'">
+            <label for="telefonoCliente">Teléfono del cliente</label>
+            <input id="telefonoCliente" th:field="*{telefonoCliente}" maxlength="20">
+            <span class="g-error" th:if="${#fields.hasErrors('telefonoCliente')}" th:errors="*{telefonoCliente}"></span>
+          </div>
+          <div class="g-row">
+            <div class="g-field" th:classappend="${#fields.hasErrors('nombreMascota')} ? 'has-error'">
+              <label for="nombreMascota">Nombre de la mascota</label>
+              <input id="nombreMascota" th:field="*{nombreMascota}" maxlength="60">
+              <span class="g-error" th:if="${#fields.hasErrors('nombreMascota')}" th:errors="*{nombreMascota}"></span>
+            </div>
+            <div class="g-field" th:classappend="${#fields.hasErrors('especie')} ? 'has-error'">
+              <label for="especie">Especie</label>
+              <input id="especie" th:field="*{especie}" maxlength="40" placeholder="Perro, gato…">
+              <span class="g-error" th:if="${#fields.hasErrors('especie')}" th:errors="*{especie}"></span>
+            </div>
+          </div>
+          <div class="g-row">
+            <div class="g-field" th:classappend="${#fields.hasErrors('raza')} ? 'has-error'">
+              <label for="raza">Raza</label>
+              <input id="raza" th:field="*{raza}" maxlength="60">
+              <span class="g-error" th:if="${#fields.hasErrors('raza')}" th:errors="*{raza}"></span>
+            </div>
+            <div class="g-field" th:classappend="${#fields.hasErrors('edad')} ? 'has-error'">
+              <label for="edad">Edad</label>
+              <input id="edad" th:field="*{edad}" maxlength="30" placeholder="2 años">
+              <span class="g-error" th:if="${#fields.hasErrors('edad')}" th:errors="*{edad}"></span>
+            </div>
+          </div>
+          <div class="g-field" th:classappend="${#fields.hasErrors('motivoConsulta')} ? 'has-error'">
+            <label for="motivoConsulta">Motivo de la consulta</label>
+            <input id="motivoConsulta" th:field="*{motivoConsulta}" maxlength="200">
+            <span class="g-error" th:if="${#fields.hasErrors('motivoConsulta')}" th:errors="*{motivoConsulta}"></span>
+          </div>
+          <button type="submit" class="g-btn">Guardar registro</button>
+        </form>
+      </section>
+
+      <section class="g-card">
+        <h2>Tabla prueba</h2>
+        <p class="sub g-count" th:text="${#lists.size(registros)} + ' registros en tabla_prueba'">0 registros</p>
+        <table class="g-table">
+          <thead>
+            <tr><th>Cliente</th><th>Mascota</th><th>Especie</th><th>Raza</th><th>Edad</th><th>Motivo</th></tr>
+          </thead>
+          <tbody>
+            <tr th:each="r : ${registros}">
+              <td th:text="${r.nombreCliente}">Cliente</td>
+              <td th:text="${r.nombreMascota}">Mascota</td>
+              <td th:text="${r.especie}">Especie</td>
+              <td th:text="${r.raza}">Raza</td>
+              <td th:text="${r.edad} ?: '—'">Edad</td>
+              <td th:text="${r.motivoConsulta}">Motivo</td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(registros)}">
+              <td colspan="6" class="g-empty">Aún no hay registros.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

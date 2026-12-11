@@ -91,6 +91,10 @@ const API = {
     });
   },
 
+  async crearCategoria(categoria) {
+    return await this.post('/api/productos/categorias', categoria);
+  },
+
   async listarMovimientosStock(productoId) {
     let url = '/api/productos/stock/movimientos';
     if (productoId) url += '?productoId=' + productoId;

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{servidor/comunes :: head('Crear cuenta')}"></head>
+<body>
+  <header th:replace="~{servidor/comunes :: cabecera('registro')}"></header>
+
+  <main class="g-wrap g-centro">
+    <div class="g-header">
+      <span class="eyebrow">CREA TU CUENTA</span>
+      <h1>Regístrate en ElectroHogar</h1>
+      <p>Completa tus datos para comprar. Tu cuenta se guarda en la base de datos.</p>
+    </div>
+
+    <!-- Formulario enviado con un POST normal de HTML y validado en el servidor -->
+    <section class="g-card">
+      <form th:action="@{/registro}" th:object="${registroForm}" method="post" novalidate>
+        <div class="g-row">
+          <div class="g-field" th:classappend="${#fields.hasErrors('nombres')} ? 'has-error'">
+            <label for="nombres">Nombres</label>
+            <input id="nombres" th:field="*{nombres}" maxlength="100">
+            <span class="g-error" th:if="${#fields.hasErrors('nombres')}" th:errors="*{nombres}"></span>
+          </div>
+          <div class="g-field" th:classappend="${#fields.hasErrors('apellidos')} ? 'has-error'">
+            <label for="apellidos">Apellidos</label>
+            <input id="apellidos" th:field="*{apellidos}" maxlength="100">
+            <span class="g-error" th:if="${#fields.hasErrors('apellidos')}" th:errors="*{apellidos}"></span>
+          </div>
+        </div>
+
+        <div class="g-row">
+          <div class="g-field" th:classappend="${#fields.hasErrors('dni')} ? 'has-error'">
+            <label for="dni">DNI</label>
+            <input id="dni" th:field="*{dni}" maxlength="8" placeholder="8 dígitos">
+            <span class="g-error" th:if="${#fields.hasErrors('dni')}" th:errors="*{dni}"></span>
+          </div>
+          <div class="g-field" th:classappend="${#fields.hasErrors('telefono')} ? 'has-error'">
+            <label for="telefono">Celular (opcional)</label>
+            <input id="telefono" th:field="*{telefono}" maxlength="9" placeholder="9 dígitos">
+            <span class="g-error" th:if="${#fields.hasErrors('telefono')}" th:errors="*{telefono}"></span>
+          </div>
+        </div>
+
+        <div class="g-field" th:classappend="${#fields.hasErrors('sexo')} ? 'has-error'">
+          <label>Sexo</label>
+          <div class="g-radios">
+            <label><input type="radio" th:field="*{sexo}" value="M"> Masculino</label>
+            <label><input type="radio" th:field="*{sexo}" value="F"> Femenino</label>
+            <label><input type="radio" th:field="*{sexo}" value="O"> Otro</label>
+          </div>
+          <span class="g-error" th:if="${#fields.hasErrors('sexo')}" th:errors="*{sexo}"></span>
+        </div>
+
+        <div class="g-field" th:classappend="${#fields.hasErrors('correo')} ? 'has-error'">
+          <label for="correo">Correo electrónico</label>
+          <input id="correo" th:field="*{correo}" type="email" maxlength="100">
+          <span class="g-error" th:if="${#fields.hasErrors('correo')}" th:errors="*{correo}"></span>
+        </div>
+
+        <div class="g-field" th:classappend="${#fields.hasErrors('password')} ? 'has-error'">
+          <label for="password">Contraseña</label>
+          <input id="password" th:field="*{password}" type="password" placeholder="Mínimo 6 caracteres">
+          <span class="g-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></span>
+        </div>
+
+        <button type="submit" class="g-btn">Crear cuenta</button>
+      </form>
+      <p class="g-pie">¿Ya tienes cuenta? <a th:href="@{/(login=1)}">Inicia sesión</a></p>
+    </section>
+  </main>
+</body>
+</html>
