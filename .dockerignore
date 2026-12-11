@@ -1,5 +1,0 @@
-target/
-.git/
-.vscode/
-.idea/
-src/main/resources/application-local.properties
