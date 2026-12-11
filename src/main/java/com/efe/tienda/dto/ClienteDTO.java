@@ -9,12 +9,16 @@ public class ClienteDTO {
     private String numeroDocumento;
     private String nombres;
     private String apellidos;
+    private String sexo;
     private String correo;
     private String telefono;
     private String direccion;
     private String fechaRegistro;
 
     public ClienteDTO() {}
+
+    public String getSexo() { return sexo; }
+    public void setSexo(String sexo) { this.sexo = sexo; }
 
     public ClienteDTO(Cliente c) {
         if (c == null) return;
@@ -23,6 +27,7 @@ public class ClienteDTO {
         this.numeroDocumento = c.getNumeroDocumento();
         this.nombres = c.getNombres();
         this.apellidos = c.getApellidos();
+        this.sexo = c.getSexo();
         this.correo = c.getCorreo();
         this.telefono = c.getTelefono();
         this.direccion = c.getDireccion();

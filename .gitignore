@@ -1,0 +1,17 @@
+# Compilados de Maven / IDE
+target/
+*.class
+*.log
+
+# Configuración local de editores
+.vscode/
+.idea/
+*.iml
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+
+# Credenciales locales (no subir)
+application-local.properties
+.env

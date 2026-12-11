@@ -35,6 +35,8 @@
       <a href="#" data-page="catalogo">Productos</a>
       <a href="#" data-page="pedidos">Mis pedidos</a>
       <a href="#" data-page="admin" id="adminNav" class="hidden">Administración</a>
+      <!-- Enlaces normales: estas páginas las genera Thymeleaf en el servidor (sin JavaScript) -->
+      <a th:href="@{/gestion/categorias}">Gestión</a>
     </nav>
 
     <div class="account" id="accountArea">
@@ -53,7 +55,7 @@
   <footer>
     <div class="footer-brand">HOGAR</div>
     <p>Tu tienda de tecnología y electrohogar.</p>
-    <small>Proyecto académico · Los datos se guardan en este navegador.</small>
+    <small>Proyecto académico · Spring Boot + MySQL</small>
   </footer>
 
   <div id="toast" class="toast"></div>

@@ -41,7 +41,9 @@ CREATE TABLE IF NOT EXISTS usuarios (
 
 CREATE TABLE IF NOT EXISTS categorias (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    codigo VARCHAR(10) UNIQUE,              -- Código corto (CEL, LAP...) registrado desde el formulario Thymeleaf
     nombre VARCHAR(100) NOT NULL UNIQUE,
+    descripcion VARCHAR(255),
     icon VARCHAR(10),
     activo BOOLEAN DEFAULT TRUE
 );
@@ -96,6 +98,7 @@ CREATE TABLE IF NOT EXISTS clientes (
     numero_documento VARCHAR(20) NOT NULL UNIQUE,
     nombres VARCHAR(100) NOT NULL,
     apellidos VARCHAR(100) NOT NULL,
+    sexo CHAR(1),                             -- M, F u O
     correo VARCHAR(100) NOT NULL,
     telefono VARCHAR(20),
     direccion VARCHAR(200),
@@ -134,7 +137,7 @@ CREATE TABLE IF NOT EXISTS pedido_detalles (
 CREATE TABLE IF NOT EXISTS comprobantes (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     pedido_id BIGINT UNIQUE NOT NULL,
-    tipo_comprobante VARCHAR(20) NOT NULL, -- BOLETA, FACTURA
+    tipo_comprobante VARCHAR(20) NOT NULL, -- Discriminador de la herencia: BOLETA o FACTURA (clases Boleta y Factura)
     serie VARCHAR(10) NOT NULL,             -- B001, F001
     numero VARCHAR(20) NOT NULL,            -- 00000001
     cliente_documento VARCHAR(20) NOT NULL,
@@ -163,12 +166,12 @@ INSERT IGNORE INTO usuarios (id, username, password, nombres, apellidos, telefon
 (2, 'vendedor@efe.com', 'vendedor123', 'Carlos', 'Gómez', '987654321', 'ACTIVO', 2, TRUE, 'Asesor Comercial'),
 (3, 'almacen@efe.com', 'almacen123', 'Marcos', 'Flores', '912345678', 'ACTIVO', 3, TRUE, 'Jefe de Almacén');
 
-INSERT IGNORE INTO categorias (id, nombre, icon) VALUES
-(1, 'Celulares', '📱'),
-(2, 'Laptops', '💻'),
-(3, 'Televisores', '📺'),
-(4, 'Electrohogar', '🧊'),
-(5, 'Audio', '🎧');
+INSERT IGNORE INTO categorias (id, codigo, nombre, descripcion, icon) VALUES
+(1, 'CEL', 'Celulares', 'Smartphones y accesorios móviles', '📱'),
+(2, 'LAP', 'Laptops', 'Computadoras portátiles para estudio y trabajo', '💻'),
+(3, 'TV', 'Televisores', 'Smart TV y pantallas para el hogar', '📺'),
+(4, 'ELEC', 'Electrohogar', 'Refrigeradoras, lavadoras y línea blanca', '🧊'),
+(5, 'AUD', 'Audio', 'Audífonos, parlantes y equipos de sonido', '🎧');
 
 INSERT IGNORE INTO marcas (id, nombre) VALUES
 (1, 'Samsung'),

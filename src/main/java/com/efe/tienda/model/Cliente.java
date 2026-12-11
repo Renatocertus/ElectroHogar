@@ -23,6 +23,10 @@ public class Cliente {
     @Column(nullable = false, length = 100)
     private String apellidos;
 
+    // M = Masculino, F = Femenino, O = Otro
+    @Column(length = 1)
+    private String sexo;
+
     @Column(nullable = false, length = 100)
     private String correo;
 
@@ -55,6 +59,9 @@ public class Cliente {
 
     public String getApellidos() { return apellidos; }
     public void setApellidos(String apellidos) { this.apellidos = apellidos; }
+
+    public String getSexo() { return sexo; }
+    public void setSexo(String sexo) { this.sexo = sexo; }
 
     public String getCorreo() { return correo; }
     public void setCorreo(String correo) { this.correo = correo; }

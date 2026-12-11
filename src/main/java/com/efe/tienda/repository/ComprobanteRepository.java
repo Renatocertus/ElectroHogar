@@ -9,6 +9,9 @@ import java.util.Optional;
 @Repository
 public interface ComprobanteRepository extends JpaRepository<Comprobante, Long> {
     Optional<Comprobante> findByPedidoId(Long pedidoId);
-    Optional<Comprobante> findByTipoComprobanteAndSerieAndNumero(String tipo, String serie, String numero);
-    long countByTipoComprobanteAndSerie(String tipo, String serie);
+    Optional<Comprobante> findBySerieAndNumero(String serie, String numero);
+
+    // Cada tipo de comprobante tiene su propia serie (B001 boletas, F001 facturas),
+    // por eso el correlativo se calcula contando por serie.
+    long countBySerie(String serie);
 }

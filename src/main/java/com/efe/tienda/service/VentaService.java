@@ -43,6 +43,9 @@ public class VentaService {
         if (dto.getItems() == null || dto.getItems().isEmpty()) {
             throw new IllegalArgumentException("El pedido debe contener al menos un producto.");
         }
+        if (dto.getNumeroDocumento() == null || dto.getNumeroDocumento().isBlank()) {
+            throw new IllegalArgumentException("Debe indicar el número de documento del cliente.");
+        }
 
         // 1. Registrar o recuperar el Cliente
         Cliente cliente = clienteRepository.findByNumeroDocumento(dto.getNumeroDocumento())
@@ -59,14 +62,17 @@ public class VentaService {
                 });
 
         // 2. Generar Código único de Pedido
-        String codigoPedido = "PED-" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"));
+        String codigoPedido = "PED-" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmssSSS"))
+                + "-" + (int) (Math.random() * 90 + 10);
 
         Pedido pedido = new Pedido();
         pedido.setCodigo(codigoPedido);
         pedido.setCliente(cliente);
         pedido.setMetodoEntrega(dto.getMetodoEntrega() != null ? dto.getMetodoEntrega() : "Delivery");
         pedido.setDireccionEnvio(dto.getDireccionEnvio() != null ? dto.getDireccionEnvio() : dto.getDireccion());
-        pedido.setCostoEnvio(dto.getCostoEnvio() != null ? dto.getCostoEnvio() : BigDecimal.ZERO);
+        // El costo de envío nunca puede ser negativo
+        BigDecimal envio = dto.getCostoEnvio() != null ? dto.getCostoEnvio() : BigDecimal.ZERO;
+        pedido.setCostoEnvio(envio.max(BigDecimal.ZERO));
         pedido.setFechaEmision(LocalDateTime.now());
         pedido.setEstado("PAGO APROBADO");
 
@@ -77,6 +83,12 @@ public class VentaService {
             Producto producto = productoRepository.findById(itemDTO.getProductoId())
                     .orElseThrow(() -> new IllegalArgumentException("Producto ID " + itemDTO.getProductoId() + " no encontrado."));
 
+            if (itemDTO.getCantidad() == null || itemDTO.getCantidad() <= 0) {
+                throw new IllegalArgumentException("La cantidad de cada producto debe ser mayor a cero.");
+            }
+            if (!Boolean.TRUE.equals(producto.getActivo())) {
+                throw new IllegalStateException("El producto " + producto.getNombre() + " ya no está disponible.");
+            }
             if (producto.getStock() < itemDTO.getCantidad()) {
                 throw new IllegalStateException("Stock insuficiente para: " + producto.getNombre() + ". Disponible: " + producto.getStock());
             }
@@ -126,21 +138,20 @@ public class VentaService {
 
         Pedido pedidoGuardado = pedidoRepository.save(pedido);
 
-        // 5. Facturación Electrónica (Generación de Comprobante: Boleta o Factura)
-        String tipoDoc = (dto.getTipoComprobante() != null && dto.getTipoComprobante().equalsIgnoreCase("FACTURA"))
-                ? "FACTURA" : "BOLETA";
-        String serie = tipoDoc.equals("FACTURA") ? "F001" : "B001";
-        long correlativo = comprobanteRepository.countByTipoComprobanteAndSerie(tipoDoc, serie) + 1;
-        String numeroComprobante = String.format("%08d", correlativo);
-
-        Comprobante comprobante = new Comprobante();
+        // 5. Facturación Electrónica (HERENCIA + POLIMORFISMO)
+        //    Se crea una Boleta o una Factura; ambas son un Comprobante.
+        //    Cada subclase aporta su serie y su regla de validación del documento.
+        Comprobante comprobante = crearComprobante(dto.getTipoComprobante());
+        if (!comprobante.documentoValido(dto.getNumeroDocumento())) {
+            throw new IllegalArgumentException("Para emitir una " + comprobante.getTipoComprobante().toLowerCase()
+                    + " se requiere un " + comprobante.getTipoDocumentoRequerido() + " válido.");
+        }
+        long correlativo = comprobanteRepository.countBySerie(comprobante.getSerieDefecto()) + 1;
+        comprobante.asignarNumeracion(correlativo);
         comprobante.setPedido(pedidoGuardado);
-        comprobante.setTipoComprobante(tipoDoc);
-        comprobante.setSerie(serie);
-        comprobante.setNumero(numeroComprobante);
         comprobante.setClienteDocumento(dto.getNumeroDocumento());
         comprobante.setClienteRazonSocial(
-                tipoDoc.equals("FACTURA") && dto.getRazonSocial() != null && !dto.getRazonSocial().isBlank()
+                comprobante instanceof Factura && dto.getRazonSocial() != null && !dto.getRazonSocial().isBlank()
                         ? dto.getRazonSocial()
                         : dto.getNombres() + " " + dto.getApellidos()
         );
@@ -155,6 +166,14 @@ public class VentaService {
         pedidoGuardado.setComprobante(comprobante);
 
         return pedidoGuardado;
+    }
+
+    /** Fábrica: devuelve la subclase de Comprobante que corresponde al tipo pedido. */
+    private Comprobante crearComprobante(String tipo) {
+        if ("FACTURA".equalsIgnoreCase(tipo)) {
+            return new Factura();
+        }
+        return new Boleta();
     }
 
     public List<Pedido> listarTodos() {

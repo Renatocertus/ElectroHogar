@@ -95,3 +95,19 @@
   color: #9aa4b2;
   font-size: 12px;
 }
+
+/* Producto sin stock (regla de negocio "Agotado") */
+.agotado {
+  color: #c53030;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.btn:disabled,
+.btn[disabled] {
+  background: #c5ccd6;
+  border-color: #c5ccd6;
+  color: #fff;
+  cursor: not-allowed;
+}

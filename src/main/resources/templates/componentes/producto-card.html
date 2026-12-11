@@ -12,8 +12,8 @@
         <div class="muted">{{categoria}} · {{marca}}</div>
         <h3><a href="#" onclick="openProduct({{id}});return false">{{nombre}}</a></h3>
         <div class="price">{{precio}} <span class="old-price {{claseViejo}}">{{precioViejo}}</span></div>
-        <div class="muted">Stock: {{stock}}</div>
-        <button class="btn" onclick="addCart({{id}})">Agregar al carrito</button>
+        <div class="{{claseStock}}">{{stock}}</div>
+        <button class="btn" onclick="addCart({{id}})" {{deshabilitado}}>{{textoBoton}}</button>
       </div>
     </article>
   </template>

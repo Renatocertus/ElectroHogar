@@ -5,9 +5,22 @@ import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+/**
+ * Clase base (abstracta) de los comprobantes de pago electrónicos.
+ *
+ * HERENCIA: Boleta y Factura extienden esta clase. Se usa la estrategia
+ * SINGLE_TABLE: las dos subclases se guardan en la misma tabla "comprobantes"
+ * y la columna "tipo_comprobante" (discriminador) indica si la fila es una
+ * BOLETA o una FACTURA.
+ *
+ * POLIMORFISMO: cada subclase define su propia serie, el tipo de documento que
+ * acepta y cómo valida el documento del cliente.
+ */
 @Entity
 @Table(name = "comprobantes")
-public class Comprobante {
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+@DiscriminatorColumn(name = "tipo_comprobante", discriminatorType = DiscriminatorType.STRING, length = 20)
+public abstract class Comprobante {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -17,9 +30,6 @@ public class Comprobante {
     @JoinColumn(name = "pedido_id", nullable = false, unique = true)
     @JsonIgnore
     private Pedido pedido;
-
-    @Column(name = "tipo_comprobante", nullable = false, length = 20)
-    private String tipoComprobante; // BOLETA, FACTURA
 
     @Column(nullable = false, length = 10)
     private String serie; // B001, F001
@@ -51,16 +61,40 @@ public class Comprobante {
     @Column(name = "estado_sunat", length = 20)
     private String estadoSunat = "ACEPTADO";
 
-    public Comprobante() {}
+    protected Comprobante() {}
+
+    // ===== Métodos que cada subclase debe implementar (polimorfismo) =====
+
+    /** Tipo de comprobante: "BOLETA" o "FACTURA" (es el valor del discriminador). */
+    public abstract String getTipoComprobante();
+
+    /** Serie que SUNAT asigna a este tipo de comprobante (B001 o F001). */
+    public abstract String getSerieDefecto();
+
+    /** Tipo de documento del cliente que exige el comprobante (DNI o RUC). */
+    public abstract String getTipoDocumentoRequerido();
+
+    /** Valida el número de documento del cliente según el tipo de comprobante. */
+    public abstract boolean documentoValido(String numeroDocumento);
+
+    // ===== Comportamiento común heredado por Boleta y Factura =====
+
+    /** Número completo del comprobante, por ejemplo "B001-00000012". */
+    public String getNumeroCompleto() {
+        return serie + "-" + numero;
+    }
+
+    /** Asigna la serie por defecto y el correlativo con 8 dígitos. */
+    public void asignarNumeracion(long correlativo) {
+        this.serie = getSerieDefecto();
+        this.numero = String.format("%08d", correlativo);
+    }
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 
     public Pedido getPedido() { return pedido; }
     public void setPedido(Pedido pedido) { this.pedido = pedido; }
-
-    public String getTipoComprobante() { return tipoComprobante; }
-    public void setTipoComprobante(String tipoComprobante) { this.tipoComprobante = tipoComprobante; }
 
     public String getSerie() { return serie; }
     public void setSerie(String serie) { this.serie = serie; }

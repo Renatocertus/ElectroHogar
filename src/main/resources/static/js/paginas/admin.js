@@ -1,4 +1,4 @@
-/* Administración - Panel MySQL en Tiempo Real (Tiendas EFE) */
+/* Administración - Panel MySQL en Tiempo Real (ElectroHogar) */
 
 // Módulos destacados conectados con MySQL en tiempo real
 const adminSections = [
@@ -16,7 +16,7 @@ let liveSyncTimer = null;
 let liveSyncActivo = true;
 let ultimaSincronizacion = 'Nunca';
 let cargandoSync = false;
-let modoBDActual = 'MYSQL'; // MYSQL o H2_MEMORIA
+let modoBDActual = 'DESCONOCIDO'; // MYSQL o H2_MEMORIA (se consulta al servidor)
 
 // Datos cargados desde MySQL en memoria
 let datosMySQL = {
@@ -49,9 +49,7 @@ function renderAdmin() {
     return { clave: s[0], texto: s[1], clase: adminTab === s[0] ? 'active' : '' };
   });
 
-  let badgeTexto = liveSyncActivo
-    ? (modoBDActual === 'H2_MEMORIA' ? '🟣 EN VIVO (H2 Memoria)' : '🟢 EN VIVO (MySQL 8.0)')
-    : '⏸️ PAUSADO';
+  let badgeTexto = liveSyncActivo ? textoModoBD() : '⏸️ PAUSADO';
 
   return plantilla('tpl-admin', {
     menu: menu,
@@ -60,6 +58,13 @@ function renderAdmin() {
     ultimaSync: ultimaSincronizacion,
     contenido: adminContent()
   });
+}
+
+// Texto del indicador según la base de datos que reporta el servidor
+function textoModoBD() {
+  if (modoBDActual === 'H2_MEMORIA') return '🟣 EN VIVO (H2 Memoria)';
+  if (modoBDActual === 'MYSQL') return '🟢 EN VIVO (MySQL en la nube)';
+  return '🟡 Conectando...';
 }
 
 function loginAdminDemo() {
@@ -119,7 +124,10 @@ async function sincronizarModuloActual(forzarRender) {
     // Consultar modo de base de datos (MySQL vs H2 en memoria)
     try {
       const estado = await API.obtenerEstadoConexion();
-      if (estado && estado.modo) modoBDActual = estado.modo;
+      if (estado && estado.modo && estado.modo !== modoBDActual) {
+        modoBDActual = estado.modo;
+        if (currentPage === 'admin') render();
+      }
     } catch (e) {}
 
     if (adminTab === 'resumen') {
@@ -144,7 +152,10 @@ async function sincronizarModuloActual(forzarRender) {
           sku: p.sku || '',
           modelo: p.modelo || '',
           icon: p.icon || '📦',
-          descripcion: p.descripcion || ''
+          descripcion: p.descripcion || '',
+          categoria: p.categoriaId,
+          marca: p.marcaId,
+          imagenUrl: p.imagenUrl || ''
         })));
         if (forzarRender || currentPage === 'admin') actualizarDOMTabla('productos');
       }
@@ -208,7 +219,7 @@ function adminContent() {
           <p class="muted">Datos sincronizados en tiempo real con la base de datos <code>tienda_efe</code> en MySQL 8.0</p>
         </div>
         <div class="live-controls d-flex align-items-center gap-2">
-          <span class="${liveSyncActivo ? 'live-badge online' : 'live-badge offline'}">${liveSyncActivo ? '🟢 EN VIVO (MySQL)' : '⏸️ PAUSADO'}</span>
+          <span class="${liveSyncActivo ? 'live-badge online' : 'live-badge offline'}">${liveSyncActivo ? textoModoBD() : '⏸️ PAUSADO'}</span>
           <button class="btn btn-primary btn-sm" onclick="sincronizarModuloActual(true)">🔄 Refrescar ahora</button>
           <button class="btn btn-outline-secondary btn-sm" onclick="toggleLiveSync()">${liveSyncActivo ? 'Pausar' : 'Activar'}</button>
         </div>

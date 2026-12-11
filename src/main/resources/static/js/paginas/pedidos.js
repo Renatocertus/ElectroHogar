@@ -14,6 +14,8 @@ function renderCheckout() {
 
   return plantilla('tpl-checkout', {
     total: money(total),
+    dni: cliente && cliente.dni ? cliente.dni : '',
+    telefono: u.telefono || '',
     direcciones: lista('tpl-opcion', direcciones, function (d) {
       return { valor: d.id, texto: d.distrito + ' - ' + d.direccion };
     }),
@@ -23,7 +25,7 @@ function renderCheckout() {
   });
 }
 
-function checkoutSubmit(e) {
+async function checkoutSubmit(e) {
   e.preventDefault();
   let u = user();
   let datos = Object.fromEntries(new FormData(e.target));
@@ -78,10 +80,44 @@ function checkoutSubmit(e) {
   let metodo = get('metodos').find(function (m) { return m.id === Number(datos.metodo); });
   let costoEnvio = metodo ? metodo.costo : 0;
 
-  // 5. Guardar el pedido
+  // 5. Registrar la venta en el servidor PRIMERO (la base de datos es la fuente de verdad).
+  //    Solo si el servidor la aprueba se muestra "Compra exitosa".
+  let direccionTexto = datos.direccionNueva && datos.direccionNueva.trim()
+    ? datos.direccionNueva.trim() + (datos.distrito ? ', ' + datos.distrito : '')
+    : textoDireccionGuardada(idDireccion);
+  let boton = e.target.querySelector('button');
+  if (boton) { boton.disabled = true; boton.textContent = 'Procesando pago...'; }
+
+  let respuesta;
+  try {
+    respuesta = await API.procesarVenta({
+      tipoDocumento: 'DNI',
+      numeroDocumento: datos.dni,
+      nombres: u.nombres || 'Cliente',
+      apellidos: u.apellidos || 'EFE',
+      correo: u.correo || 'cliente@tienda.com',
+      telefono: datos.telefono || u.telefono || '',
+      direccion: direccionTexto,
+      metodoEntrega: metodo ? metodo.nombre : 'Delivery',
+      direccionEnvio: direccionTexto,
+      costoEnvio: costoEnvio,
+      items: detalles.map(function (d) { return { productoId: Number(d.producto), cantidad: Number(d.cantidad) }; }),
+      tipoComprobante: 'BOLETA'
+    });
+  } catch (err) {
+    if (boton) { boton.disabled = false; boton.textContent = 'Confirmar compra (Pago Aprobado)'; }
+    toast(mensajeDeError(err));
+    return;
+  }
+
+  // Guardamos el DNI para la próxima compra
+  cliente.dni = datos.dni;
+  set('clientes', get('clientes').map(function (c) { return c.id === cliente.id ? cliente : c; }));
+
+  // 6. Guardar una copia local del pedido para "Mis pedidos" (con el código real del servidor)
   let pedido = {
     id: uid(),
-    codigo: 'EFE-' + Date.now().toString().slice(-7),
+    codigo: respuesta.codigo,
     cliente: cliente.id,
     usuario: u.id,
     direccion: idDireccion,
@@ -89,8 +125,8 @@ function checkoutSubmit(e) {
     fecha: new Date().toLocaleString(),
     subtotal: subtotal,
     costo: costoEnvio,
-    total: subtotal + costoEnvio,
-    estado: 'PAGO APROBADO',
+    total: Number(respuesta.total),
+    estado: respuesta.estado,
     observaciones: datos.obs
   };
   set('pedidos', [pedido].concat(get('pedidos')));
@@ -101,7 +137,7 @@ function checkoutSubmit(e) {
   });
   set('pedidoDetalle', get('pedidoDetalle').concat(detallesPedido));
 
-  // 6. Cerrar el carrito y borrar sus productos
+  // 7. Cerrar el carrito y borrar sus productos
   let carrito = carritoActivo(u);
   set('carritos', get('carritos').map(function (c) {
     if (c.id === carrito.id) c.estado = 'Convertido';
@@ -109,42 +145,33 @@ function checkoutSubmit(e) {
   }));
   set('carritoDetalle', get('carritoDetalle').filter(function (d) { return d.carrito !== carrito.id; }));
 
-  // 7. Descontar stock
-  let productos = get('productos');
-  detalles.forEach(function (d) {
-    let p = productos.find(function (x) { return x.id === d.producto; });
-    if (p) p.stock = Math.max(0, Number(p.stock) - d.cantidad);
-  });
-  set('productos', productos);
+  toast('¡Compra exitosa! Pedido ' + respuesta.codigo + ' ✅');
 
-  toast('¡Compra exitosa! Pago Aprobado ✅');
-
-  // Sincronizar automáticamente con MySQL a través de Spring Boot
-  if (typeof API !== 'undefined') {
-    API.procesarVenta({
-      tipoDocumento: 'DNI',
-      numeroDocumento: cliente.dni || ('DNI' + Date.now().toString().slice(-6)),
-      nombres: u.nombres || 'Cliente',
-      apellidos: u.apellidos || 'EFE',
-      correo: u.correo || 'cliente@tienda.com',
-      telefono: u.telefono || '999888777',
-      direccion: datos.direccionNueva || 'Lima, Perú',
-      metodoEntrega: metodo ? metodo.nombre : 'Delivery',
-      direccionEnvio: datos.direccionNueva || 'Lima, Perú',
-      costoEnvio: costoEnvio,
-      items: detalles.map(function (d) { return { productoId: Number(d.producto), cantidad: Number(d.cantidad) }; }),
-      tipoComprobante: 'BOLETA'
-    }).then(function (res) {
-      console.log('✅ Venta registrada en MySQL con éxito:', res);
-      if (typeof sincronizarConBackend === 'function') {
-        sincronizarConBackend();
-      }
-    }).catch(function (err) {
-      console.warn('Aviso: Servidor Spring Boot no respondió, pedido guardado solo local:', err);
-    });
+  // 8. Volver a leer el stock real desde la base de datos
+  if (typeof sincronizarConBackend === 'function') {
+    sincronizarConBackend();
   }
 
   go('pedidos');
+}
+
+// Texto de una dirección guardada (para enviarla al servidor)
+function textoDireccionGuardada(idDireccion) {
+  let d = get('direcciones').find(function (x) { return x.id === idDireccion; });
+  return d ? d.direccion + ', ' + d.distrito : 'Lima, Perú';
+}
+
+// Extrae el mensaje "error" que devuelve el servidor
+function mensajeDeError(err) {
+  let texto = String(err && err.message || '');
+  let inicio = texto.indexOf('{');
+  if (inicio >= 0) {
+    try {
+      let json = JSON.parse(texto.slice(inicio));
+      if (json.error) return json.error;
+    } catch (e) { /* no era JSON */ }
+  }
+  return 'No se pudo conectar con el servidor. Intenta de nuevo.';
 }
 
 function renderOrders() {

@@ -22,8 +22,8 @@ const a55Photos = [
 
 // Fotos de un producto: el A55 tiene 6, los demás solo una
 function fotosDe(p) {
-  if (p.id === 1) return a55Photos;
-  return [productImages[p.id] || 'imagenes/productos/laptop-lenovo.jpg'];
+  if (p.sku === 'EFE-001') return a55Photos;
+  return [p.imagenUrl || productImages[p.id] || 'imagenes/productos/laptop-lenovo.jpg'];
 }
 
 // Crea los datos de ejemplo solo la primera vez

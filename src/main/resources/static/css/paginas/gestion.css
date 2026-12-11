@@ -1,0 +1,158 @@
+/* ---------------------------------------------------------------------
+   PÁGINAS DE GESTIÓN (Thymeleaf, sin JavaScript)
+   --------------------------------------------------------------------- */
+.g-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 32px;
+  background: var(--navy);
+  color: #fff;
+}
+
+.g-brand {
+  font-family: Manrope, sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.g-brand b { color: var(--orange); }
+
+.g-nav { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.g-nav a {
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #d8e3f3;
+}
+
+.g-nav a:hover { background: rgba(255, 255, 255, .1); color: #fff; }
+.g-nav a.active { background: var(--orange); color: #fff; }
+
+.g-wrap {
+  max-width: 1200px;
+  margin: 32px auto;
+  padding: 0 18px;
+}
+
+.g-header h1 { font-size: 30px; color: var(--navy); margin-bottom: 4px; }
+.g-header p { margin-top: 0; color: var(--muted); }
+
+.g-grid {
+  display: grid;
+  grid-template-columns: 380px 1fr;
+  gap: 22px;
+  align-items: start;
+}
+
+.g-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: 0 8px 24px rgba(16, 44, 80, .06);
+}
+
+.g-card h2 { font-size: 18px; margin: 0 0 4px; color: var(--navy); }
+.g-card .sub { color: var(--muted); font-size: 13px; margin: 0 0 18px; }
+
+.g-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+.g-field label { font-size: 12px; font-weight: 700; color: #536174; }
+
+.g-field input,
+.g-field select,
+.g-field textarea {
+  padding: 11px 12px;
+  border: 1px solid #dce3eb;
+  border-radius: 8px;
+  background: #fff;
+  outline: 0;
+}
+
+.g-field textarea { min-height: 90px; resize: vertical; }
+
+.g-field input:focus,
+.g-field select:focus,
+.g-field textarea:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(7, 87, 166, .12);
+}
+
+.g-field.has-error input,
+.g-field.has-error select,
+.g-field.has-error textarea { border-color: #d64545; }
+
+.g-error { color: #c53030; font-size: 12px; font-weight: 600; }
+
+.g-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.g-row > * { min-width: 0; }
+.g-field input, .g-field select, .g-field textarea { width: 100%; min-width: 0; }
+
+.g-radios { display: flex; gap: 16px; padding: 6px 0; }
+.g-radios label { font-weight: 500; color: var(--ink); display: flex; gap: 6px; align-items: center; }
+
+.g-btn {
+  width: 100%;
+  padding: 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--orange);
+  color: #fff;
+  font-weight: 800;
+  font-size: 15px;
+}
+
+.g-btn:hover { background: #df6a12; }
+
+.g-alert {
+  padding: 12px 16px;
+  margin-bottom: 18px;
+  border-radius: 10px;
+  background: #e6f6ec;
+  border: 1px solid #9fd8b4;
+  color: #1d6b3a;
+  font-weight: 600;
+}
+
+.g-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+
+.g-table th {
+  text-align: left;
+  padding: 10px 12px;
+  background: var(--navy);
+  color: #fff;
+  font-size: 12px;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+}
+
+.g-table th:first-child { border-radius: 8px 0 0 0; }
+.g-table th:last-child { border-radius: 0 8px 0 0; }
+.g-table td { padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.g-table tr:nth-child(even) td { background: #f9fbfd; }
+
+.g-code {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #eef4fb;
+  color: var(--blue);
+  font-weight: 700;
+  font-family: Consolas, monospace;
+}
+
+.g-tag { padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+.g-tag.m { background: #e3efff; color: #0757a6; }
+.g-tag.f { background: #fde8f1; color: #b4236c; }
+.g-tag.o { background: #eef0f3; color: #4a5568; }
+
+.g-count { color: var(--muted); font-size: 13px; }
+.g-empty { text-align: center; padding: 28px; color: var(--muted); }
+
+@media (max-width: 900px) {
+  .g-grid { grid-template-columns: 1fr; }
+  .g-topbar { flex-direction: column; align-items: flex-start; padding: 14px 18px; }
+}

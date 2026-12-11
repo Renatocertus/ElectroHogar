@@ -34,8 +34,9 @@ public class ProductoService {
         this.movimientoStockRepository = movimientoStockRepository;
     }
 
+    /** Catálogo público: solo productos activos (los "eliminados" se ocultan). */
     public List<Producto> listarTodos() {
-        return productoRepository.findAll();
+        return productoRepository.findByActivoTrue();
     }
 
     public Optional<Producto> buscarPorId(Long id) {

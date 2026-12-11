@@ -14,7 +14,11 @@ function datosTarjeta(p) {
     precio: money(p.oferta || p.precio),
     precioViejo: money(p.precio),
     claseViejo: p.oferta ? '' : 'hidden',
-    stock: p.stock
+    // Regla de negocio: sin stock el producto se muestra "Agotado" y no se puede comprar
+    stock: Number(p.stock) > 0 ? 'Stock: ' + p.stock : 'Agotado',
+    claseStock: Number(p.stock) > 0 ? 'muted' : 'agotado',
+    textoBoton: Number(p.stock) > 0 ? 'Agregar al carrito' : 'Agotado',
+    deshabilitado: Number(p.stock) > 0 ? '' : 'disabled'
   };
 }
 

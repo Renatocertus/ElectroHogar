@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{gestion/comunes :: head('Categorías')}"></head>
+<body>
+  <header th:replace="~{gestion/comunes :: cabecera('categorias')}"></header>
+
+  <main class="g-wrap">
+    <div class="g-header">
+      <span class="eyebrow">GESTIÓN DEL CATÁLOGO</span>
+      <h1>Categorías de productos</h1>
+      <p>Registra una categoría con su código y descripción. Se guarda directamente en la base de datos.</p>
+    </div>
+
+    <!-- Mensaje de éxito que viene del redirect (flash attribute) -->
+    <div class="g-alert" th:if="${mensaje}" th:text="${mensaje}">Registro guardado</div>
+
+    <div class="g-grid">
+      <!-- FORMULARIO: se envía con un POST normal de HTML, sin JavaScript -->
+      <section class="g-card">
+        <h2>Nueva categoría</h2>
+        <p class="sub">Todos los campos son obligatorios.</p>
+
+        <form th:action="@{/gestion/categorias}" th:object="${categoriaForm}" method="post" novalidate>
+          <div class="g-field" th:classappend="${#fields.hasErrors('codigo')} ? 'has-error'">
+            <label for="codigo">Código</label>
+            <input id="codigo" th:field="*{codigo}" placeholder="Ej. GAM" maxlength="10">
+            <span class="g-error" th:if="${#fields.hasErrors('codigo')}" th:errors="*{codigo}"></span>
+          </div>
+
+          <div class="g-field" th:classappend="${#fields.hasErrors('nombre')} ? 'has-error'">
+            <label for="nombre">Nombre</label>
+            <input id="nombre" th:field="*{nombre}" placeholder="Ej. Gaming" maxlength="100">
+            <span class="g-error" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></span>
+          </div>
+
+          <div class="g-field" th:classappend="${#fields.hasErrors('descripcion')} ? 'has-error'">
+            <label for="descripcion">Descripción</label>
+            <textarea id="descripcion" th:field="*{descripcion}" placeholder="Ej. Consolas, mandos y accesorios" maxlength="255"></textarea>
+            <span class="g-error" th:if="${#fields.hasErrors('descripcion')}" th:errors="*{descripcion}"></span>
+          </div>
+
+          <button type="submit" class="g-btn">Guardar categoría</button>
+        </form>
+      </section>
+
+      <!-- TABLA: Thymeleaf la arma en el servidor con th:each -->
+      <section class="g-card">
+        <h2>Categorías registradas</h2>
+        <p class="sub g-count" th:text="${#lists.size(categorias)} + ' registros en la base de datos'">0 registros</p>
+        <table class="g-table">
+          <thead>
+            <tr><th>ID</th><th>Código</th><th>Nombre</th><th>Descripción</th></tr>
+          </thead>
+          <tbody>
+            <tr th:each="c : ${categorias}">
+              <td th:text="${c.id}">1</td>
+              <td><span class="g-code" th:text="${c.codigo} ?: '—'">CEL</span></td>
+              <td th:text="${c.nombre}">Celulares</td>
+              <td th:text="${c.descripcion} ?: 'Sin descripción'">Descripción</td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(categorias)}">
+              <td colspan="4" class="g-empty">Aún no hay categorías registradas.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

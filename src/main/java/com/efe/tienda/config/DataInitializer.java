@@ -75,11 +75,11 @@ public class DataInitializer implements CommandLineRunner {
             // 3. Categorías iniciales
             if (categoriaRepository.count() == 0) {
                 categoriaRepository.saveAll(List.of(
-                        new Categoria(null, "Celulares", "📱"),
-                        new Categoria(null, "Laptops", "💻"),
-                        new Categoria(null, "Televisores", "📺"),
-                        new Categoria(null, "Electrohogar", "🧊"),
-                        new Categoria(null, "Audio", "🎧")
+                        new Categoria("CEL", "Celulares", "Smartphones y accesorios móviles", "📱"),
+                        new Categoria("LAP", "Laptops", "Computadoras portátiles para estudio y trabajo", "💻"),
+                        new Categoria("TV", "Televisores", "Smart TV y pantallas para el hogar", "📺"),
+                        new Categoria("ELEC", "Electrohogar", "Refrigeradoras, lavadoras y línea blanca", "🧊"),
+                        new Categoria("AUD", "Audio", "Audífonos, parlantes y equipos de sonido", "🎧")
                 ));
             }
 
