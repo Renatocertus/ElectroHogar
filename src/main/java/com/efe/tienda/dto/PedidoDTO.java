@@ -3,6 +3,9 @@ package com.efe.tienda.dto;
 import com.efe.tienda.model.Pedido;
 import java.math.BigDecimal;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 
 public class PedidoDTO {
     private Long id;
@@ -18,6 +21,7 @@ public class PedidoDTO {
     private Long clienteId;
     private String clienteNombre;
     private String clienteDocumento;
+    private List<Map<String, Object>> items = new ArrayList<>();
 
     public PedidoDTO() {}
 
@@ -42,7 +46,18 @@ public class PedidoDTO {
                 this.clienteDocumento = p.getCliente().getNumeroDocumento();
             }
         } catch (Exception ignored) {}
+        try {
+            if (p.getDetalles() != null) {
+                p.getDetalles().forEach(d -> items.add(Map.of(
+                        "producto", d.getProducto() != null ? d.getProducto().getNombre() : "Producto",
+                        "cantidad", d.getCantidad(),
+                        "precioUnitario", d.getPrecioUnitario(),
+                        "subtotal", d.getSubtotal())));
+            }
+        } catch (Exception ignored) {}
     }
+
+    public List<Map<String, Object>> getItems() { return items; }
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }

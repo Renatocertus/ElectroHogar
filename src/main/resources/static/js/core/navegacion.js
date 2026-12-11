@@ -3,11 +3,9 @@
 let currentPage = 'inicio';
 let adminTab = 'resumen';
 
-// En la sesión solo guardamos el id del usuario (no la contraseña)
+// Usuario que inició sesión: lo devuelve el servidor al hacer login (sin contraseña)
 function user() {
-  let id = get('sesion', null);
-  if (!id) return null;
-  return get('usuarios').find(function (u) { return u.id === id; }) || null;
+  return get('sesionUsuario', null);
 }
 
 function esAdmin() {
@@ -79,6 +77,9 @@ function updateHeader() {
     $('#accountArea').innerHTML = plantilla('tpl-cuenta-visitante');
   }
 
-  // El enlace de administración siempre visible para la demo del prototipo
-  $('#adminNav').classList.remove('hidden');
+  // Un cliente solo ve la tienda; Administración y Gestión se muestran al visitante
+  // (para el acceso demo) y al administrador
+  let verGestion = !u || esAdmin();
+  $('#adminNav').classList.toggle('hidden', !verGestion);
+  $('#gestionNav').classList.toggle('hidden', !verGestion);
 }

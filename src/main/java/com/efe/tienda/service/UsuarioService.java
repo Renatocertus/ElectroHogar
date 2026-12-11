@@ -1,7 +1,11 @@
 package com.efe.tienda.service;
 
+import com.efe.tienda.dto.RegistroClienteDTO;
+import com.efe.tienda.dto.SesionDTO;
+import com.efe.tienda.model.Cliente;
 import com.efe.tienda.model.Rol;
 import com.efe.tienda.model.Usuario;
+import com.efe.tienda.repository.ClienteRepository;
 import com.efe.tienda.repository.RolRepository;
 import com.efe.tienda.repository.UsuarioRepository;
 import org.springframework.stereotype.Service;
@@ -15,10 +19,63 @@ public class UsuarioService {
 
     private final UsuarioRepository usuarioRepository;
     private final RolRepository rolRepository;
+    private final ClienteRepository clienteRepository;
 
-    public UsuarioService(UsuarioRepository usuarioRepository, RolRepository rolRepository) {
+    public UsuarioService(UsuarioRepository usuarioRepository, RolRepository rolRepository,
+                          ClienteRepository clienteRepository) {
         this.usuarioRepository = usuarioRepository;
         this.rolRepository = rolRepository;
+        this.clienteRepository = clienteRepository;
+    }
+
+    /** Valida el correo y la contraseña contra la BD y devuelve los datos de la sesión. */
+    public Optional<SesionDTO> iniciarSesion(String correo, String password) {
+        if (correo == null || password == null) return Optional.empty();
+        return login(correo.trim().toLowerCase(), password)
+                .map(u -> new SesionDTO(u, clienteRepository.findByUsuarioId(u.getId()).orElse(null)));
+    }
+
+    /**
+     * Registro desde "Crear cuenta": crea el Usuario (rol CLIENTE) y su Cliente con el DNI.
+     * Si el DNI ya existía como cliente sin cuenta (por ejemplo, registrado en Gestión), se vincula.
+     */
+    @Transactional
+    public SesionDTO registrarCliente(RegistroClienteDTO dto) {
+        String correo = dto.getCorreo().trim().toLowerCase();
+        if (usuarioRepository.existsByUsername(correo)) {
+            throw new IllegalArgumentException("Ese correo ya está registrado. Inicia sesión.");
+        }
+        Cliente cliente = clienteRepository.findByNumeroDocumento(dto.getDni()).orElse(null);
+        if (cliente != null && cliente.getUsuario() != null) {
+            throw new IllegalArgumentException("Ya existe una cuenta con ese DNI.");
+        }
+
+        Rol rolCliente = rolRepository.findByNombre("ROLE_CLIENTE")
+                .orElseGet(() -> rolRepository.save(new Rol(null, "ROLE_CLIENTE", "Cliente de la tienda")));
+        Usuario usuario = new Usuario();
+        usuario.setUsername(correo);
+        usuario.setPassword(dto.getPassword());
+        usuario.setNombres(dto.getNombres().trim());
+        usuario.setApellidos(dto.getApellidos().trim());
+        usuario.setTelefono(dto.getTelefono());
+        usuario.setEstado("ACTIVO");
+        usuario.setEsPersonal(false);
+        usuario.setRol(rolCliente);
+        usuario = usuarioRepository.save(usuario);
+
+        if (cliente == null) {
+            cliente = new Cliente();
+            cliente.setTipoDocumento("DNI");
+            cliente.setNumeroDocumento(dto.getDni());
+        }
+        cliente.setNombres(usuario.getNombres());
+        cliente.setApellidos(usuario.getApellidos());
+        cliente.setCorreo(correo);
+        cliente.setTelefono(dto.getTelefono());
+        cliente.setUsuario(usuario);
+        cliente = clienteRepository.save(cliente);
+
+        return new SesionDTO(usuario, cliente);
     }
 
     public Optional<Usuario> login(String username, String password) {

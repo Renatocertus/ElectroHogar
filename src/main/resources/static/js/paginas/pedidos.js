@@ -14,7 +14,7 @@ function renderCheckout() {
 
   return plantilla('tpl-checkout', {
     total: money(total),
-    dni: cliente && cliente.dni ? cliente.dni : '',
+    dni: u.dni || (cliente && cliente.dni) || '',
     telefono: u.telefono || '',
     direcciones: lista('tpl-opcion', direcciones, function (d) {
       return { valor: d.id, texto: d.distrito + ' - ' + d.direccion };
@@ -114,29 +114,6 @@ async function checkoutSubmit(e) {
   cliente.dni = datos.dni;
   set('clientes', get('clientes').map(function (c) { return c.id === cliente.id ? cliente : c; }));
 
-  // 6. Guardar una copia local del pedido para "Mis pedidos" (con el código real del servidor)
-  let pedido = {
-    id: uid(),
-    codigo: respuesta.codigo,
-    cliente: cliente.id,
-    usuario: u.id,
-    direccion: idDireccion,
-    metodo: Number(datos.metodo),
-    fecha: new Date().toLocaleString(),
-    subtotal: subtotal,
-    costo: costoEnvio,
-    total: Number(respuesta.total),
-    estado: respuesta.estado,
-    observaciones: datos.obs
-  };
-  set('pedidos', [pedido].concat(get('pedidos')));
-
-  let detallesPedido = detalles.map(function (d) {
-    d.pedido = pedido.id;
-    return d;
-  });
-  set('pedidoDetalle', get('pedidoDetalle').concat(detallesPedido));
-
   // 7. Cerrar el carrito y borrar sus productos
   let carrito = carritoActivo(u);
   set('carritos', get('carritos').map(function (c) {
@@ -174,42 +151,52 @@ function mensajeDeError(err) {
   return 'No se pudo conectar con el servidor. Intenta de nuevo.';
 }
 
+// Pedidos leídos desde la base de datos
+let pedidosCache = [];
+
 function renderOrders() {
   let u = user();
   if (!u) {
     return plantilla('tpl-aviso', { mensaje: 'Inicia sesión para consultar tus pedidos.' });
   }
-
-  // El administrador ve todos los pedidos, el cliente solo los suyos
-  let pedidos = get('pedidos').filter(function (p) {
-    return esAdmin() || p.usuario === u.id;
-  });
-
-  let filas = lista('tpl-pedido-fila', pedidos, function (p) {
-    let clase = (p.estado === 'PAGO APROBADO' || p.estado === 'Entregado') ? 'green' : '';
-    return { id: p.id, codigo: p.codigo, fecha: p.fecha, total: money(p.total), estado: p.estado, claseEstado: clase };
-  });
-
-  if (!pedidos.length) {
-    filas = plantilla('tpl-fila-vacia', { columnas: 5, mensaje: 'Aún no tienes pedidos.' });
-  }
-
+  cargarPedidos();
   return plantilla('tpl-pedidos', {
     titulo: esAdmin() ? 'Todos los pedidos' : 'Mis pedidos',
-    filas: filas
+    filas: plantilla('tpl-fila-vacia', { columnas: 5, mensaje: 'Cargando pedidos...' })
   });
 }
 
+// El administrador ve todos los pedidos; el cliente solo los suyos (por su id de cliente)
+async function cargarPedidos() {
+  let u = user();
+  if (!esAdmin() && !u.clienteId) {
+    pintarPedidos([]);
+    return;
+  }
+  let pedidos = await API.listarPedidos(esAdmin() ? null : u.clienteId);
+  pedidosCache = pedidos || [];
+  pintarPedidos(pedidosCache);
+}
+
+function pintarPedidos(pedidos) {
+  let cuerpo = document.getElementById('pedidosBody');
+  if (!cuerpo) return;
+  cuerpo.innerHTML = pedidos.length
+    ? lista('tpl-pedido-fila', pedidos, function (p) {
+        let clase = (p.estado === 'PAGO APROBADO' || p.estado === 'ENTREGADO') ? 'green' : '';
+        return { id: p.id, codigo: p.codigo, fecha: p.fechaEmision, total: money(p.total), estado: p.estado, claseEstado: clase };
+      })
+    : plantilla('tpl-fila-vacia', { columnas: 5, mensaje: 'Aún no tienes pedidos.' });
+}
+
 function showOrder(id) {
-  let pedido = get('pedidos').find(function (p) { return p.id === id; });
-  let detalles = get('pedidoDetalle').filter(function (d) { return d.pedido === id; });
-
+  let pedido = pedidosCache.find(function (p) { return p.id === id; });
+  if (!pedido) return;
   let texto = pedido.codigo + '\nEstado: ' + pedido.estado + '\n\n';
-  detalles.forEach(function (d) {
-    texto += d.nombre + ' x' + d.cantidad + ' - ' + money(d.precio * d.cantidad) + '\n';
+  (pedido.items || []).forEach(function (d) {
+    texto += d.producto + ' x' + d.cantidad + ' - ' + money(d.subtotal) + '\n';
   });
-  texto += '\nEnvío: ' + money(pedido.costo);
+  texto += '\nEnvío: ' + money(pedido.costoEnvio);
   texto += '\nTotal: ' + money(pedido.total);
-
   alert(texto);
 }

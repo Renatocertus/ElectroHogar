@@ -139,6 +139,10 @@ const API = {
     return await this.post('/api/usuarios/registro', usuarioData);
   },
 
+  async registrarCliente(datos) {
+    return await this.post('/api/usuarios/registro-cliente', datos);
+  },
+
   async listarPersonal() {
     return await this.get('/api/usuarios/personal');
   },

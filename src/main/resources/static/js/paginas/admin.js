@@ -25,6 +25,7 @@ let datosMySQL = {
   clientes: [],
   inventario: [],
   comprobantes: [],
+  usuarios: [],
   resumen: null
 };
 
@@ -67,10 +68,14 @@ function textoModoBD() {
   return '🟡 Conectando...';
 }
 
-function loginAdminDemo() {
-  const usuarios = get('usuarios') || [];
-  const admin = usuarios.find(u => u.rol === 2) || { id: 2, nombres: 'Administrador Demo', rol: 2 };
-  set('sesion', admin.id);
+// Acceso rápido de demostración: inicia sesión con la cuenta de administrador de la BD
+async function loginAdminDemo() {
+  try {
+    const res = await API.login('admin@efe.com', 'admin123');
+    set('sesionUsuario', res.usuario);
+  } catch (e) {
+    set('sesionUsuario', { id: 0, nombres: 'Administrador', apellidos: 'Demo', rol: 2 });
+  }
   toast('¡Acceso concedido como Administrador! ✅');
   render();
 }
@@ -179,6 +184,13 @@ async function sincronizarModuloActual(forzarRender) {
         datosMySQL.inventario = movs;
         ultimaSincronizacion = ahora;
         if (forzarRender || currentPage === 'admin') actualizarDOMTabla('inventario');
+      }
+    } else if (adminTab === 'usuarios') {
+      const usrs = await API.get('/api/usuarios');
+      if (usrs) {
+        datosMySQL.usuarios = usrs;
+        ultimaSincronizacion = ahora;
+        if (forzarRender || currentPage === 'admin') actualizarDOMTabla('usuarios');
       }
     } else if (adminTab === 'comprobantes') {
       const comps = await API.listarComprobantes();
@@ -391,6 +403,26 @@ function adminContent() {
           <td><span class="badge text-bg-success">✓ ${c.estadoSunat || 'ACEPTADO'}</span></td>
         </tr>
       `).join('') : '<tr><td colspan="8" class="text-center py-4 text-muted">No hay comprobantes electrónicos emitidos todavía. Haz una compra para generar uno.</td></tr>'
+    });
+  }
+
+  // TABLA: USUARIOS (cuentas de clientes y personal)
+  if (adminTab === 'usuarios') {
+    const usrs = datosMySQL.usuarios || [];
+    return generarVistaTabla({
+      titulo: '👤 Tabla: usuarios (MySQL)',
+      subtitulo: 'Cuentas registradas: clientes de la tienda y personal.',
+      botonAgregar: '<button class="btn btn-primary btn-sm" onclick="sincronizarModuloActual(true)">🔄 Refrescar</button>',
+      columnas: ['ID', 'Correo', 'Nombres', 'Rol', 'Personal', 'Estado'],
+      filas: usrs.length ? usrs.map(u => `
+        <tr>
+          <td>#${u.id}</td>
+          <td>${esc(u.username)}</td>
+          <td>${esc(u.nombres)} ${esc(u.apellidos)}</td>
+          <td><span class="badge ${u.rol && u.rol.nombre === 'ROLE_ADMIN' ? 'text-bg-danger' : 'text-bg-primary'}">${esc(u.rol ? u.rol.nombre.replace('ROLE_', '') : '-')}</span></td>
+          <td>${u.esPersonal ? (esc(u.cargo) || 'Sí') : 'No'}</td>
+          <td>${esc(u.estado)}</td>
+        </tr>`).join('') : '<tr><td colspan="6" class="text-center py-4 text-muted">Cargando usuarios...</td></tr>'
     });
   }
 

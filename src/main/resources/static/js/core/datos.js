@@ -84,12 +84,6 @@ function cargarDatosIniciales() {
     ]);
   }
 
-  if (!get('usuarios').length) {
-    set('usuarios', [
-      { id: 1, rol: 2, nombres: 'Administrador', apellidos: 'EFE', correo: 'admin@efe.com', password: 'admin123', telefono: '', estado: 'Activo' }
-    ]);
-  }
-
   // Tablas que empiezan vacías
   let vacias = ['clientes', 'direcciones', 'carritos', 'carritoDetalle', 'pedidos', 'pedidoDetalle', 'adicionales', 'inventario'];
   vacias.forEach(function (nombre) {

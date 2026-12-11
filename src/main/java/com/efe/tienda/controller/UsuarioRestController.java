@@ -1,6 +1,9 @@
 package com.efe.tienda.controller;
 
 import com.efe.tienda.dto.LoginRequestDTO;
+import com.efe.tienda.dto.RegistroClienteDTO;
+import jakarta.validation.Valid;
+import org.springframework.validation.BindingResult;
 import com.efe.tienda.model.Rol;
 import com.efe.tienda.model.Usuario;
 import com.efe.tienda.service.UsuarioService;
@@ -24,13 +27,29 @@ public class UsuarioRestController {
 
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody LoginRequestDTO req) {
-        return usuarioService.login(req.getUsername(), req.getPassword())
-                .map(u -> ResponseEntity.ok(Map.of(
-                        "mensaje", "Bienvenido " + u.getNombres(),
-                        "usuario", u
+        // Devuelve los datos de la sesión SIN la contraseña
+        return usuarioService.iniciarSesion(req.getUsername(), req.getPassword())
+                .map(s -> ResponseEntity.ok(Map.of(
+                        "mensaje", "Bienvenido " + s.getNombres(),
+                        "usuario", s
                 )))
                 .orElseGet(() -> ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                         .body(Map.of("error", "Credenciales incorrectas o usuario inactivo")));
+    }
+
+    /** Registro de clientes desde el formulario "Crear cuenta" de la tienda. */
+    @PostMapping("/registro-cliente")
+    public ResponseEntity<?> registrarCliente(@Valid @RequestBody RegistroClienteDTO dto, BindingResult errores) {
+        if (errores.hasErrors()) {
+            return ResponseEntity.badRequest().body(Map.of("error", errores.getFieldErrors().get(0).getDefaultMessage()));
+        }
+        try {
+            return ResponseEntity.status(HttpStatus.CREATED).body(Map.of(
+                    "mensaje", "Cuenta creada correctamente",
+                    "usuario", usuarioService.registrarCliente(dto)));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+        }
     }
 
     @PostMapping("/registro")

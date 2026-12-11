@@ -1,60 +1,44 @@
-/* Sesión (login y registro) */
+/* Sesión (login y registro) conectados a la base de datos */
 
 // Muestra el formulario de login o de registro
 function formPage(tipo) {
   return plantilla(tipo === 'registro' ? 'tpl-registro' : 'tpl-login');
 }
 
-function authSubmit(e, esRegistro) {
+async function authSubmit(e, esRegistro) {
   e.preventDefault();
   let datos = Object.fromEntries(new FormData(e.target));
-  let usuarios = get('usuarios');
-  let correo = datos.correo.trim().toLowerCase();
+  let boton = e.target.querySelector('button');
+  if (boton) boton.disabled = true;
 
-  if (esRegistro) {
-    // El correo no puede repetirse
-    let existe = usuarios.some(function (u) { return u.correo.toLowerCase() === correo; });
-    if (existe) {
-      toast('Ese correo ya está registrado');
-      return;
+  try {
+    let respuesta;
+    if (esRegistro) {
+      // Crea el usuario (rol CLIENTE) y su ficha de cliente en la BD
+      respuesta = await API.registrarCliente({
+        nombres: datos.nombres.trim(),
+        apellidos: datos.apellidos.trim(),
+        dni: datos.dni.trim(),
+        telefono: (datos.telefono || '').trim(),
+        correo: datos.correo.trim().toLowerCase(),
+        password: datos.password
+      });
+    } else {
+      // Valida correo y contraseña contra la BD
+      respuesta = await API.login(datos.correo.trim().toLowerCase(), datos.password);
     }
-
-    let nuevo = {
-      id: uid(),
-      rol: 1,
-      nombres: datos.nombres.trim(),
-      apellidos: datos.apellidos.trim(),
-      correo: correo,
-      password: datos.password,
-      telefono: datos.telefono,
-      estado: 'Activo'
-    };
-    usuarios.push(nuevo);
-    set('usuarios', usuarios);
-
-    let clientes = get('clientes');
-    clientes.push({ id: uid(), usuario: nuevo.id, dni: datos.dni });
-    set('clientes', clientes);
-
-    set('sesion', nuevo.id);
-    toast('Cuenta creada correctamente');
-  } else {
-    let encontrado = usuarios.find(function (u) {
-      return u.correo.toLowerCase() === correo && u.password === datos.password && u.estado === 'Activo';
-    });
-    if (!encontrado) {
-      toast('Correo o contraseña incorrectos');
-      return;
-    }
-    set('sesion', encontrado.id);
-    toast('Bienvenido');
+    set('sesionUsuario', respuesta.usuario);
+    toast(esRegistro ? 'Cuenta creada correctamente' : 'Bienvenido, ' + respuesta.usuario.nombres);
+    go('inicio');
+  } catch (err) {
+    if (boton) boton.disabled = false;
+    let texto = String(err && err.message || '');
+    toast(texto.includes('HTTP 401') ? 'Correo o contraseña incorrectos' : mensajeDeError(err));
   }
-
-  go('inicio');
 }
 
 function logout() {
-  set('sesion', null);
+  set('sesionUsuario', null);
   toast('Sesión cerrada');
   go('inicio');
 }
