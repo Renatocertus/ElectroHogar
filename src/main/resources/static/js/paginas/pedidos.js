@@ -85,14 +85,27 @@ async function checkoutSubmit(e) {
   let direccionTexto = datos.direccionNueva && datos.direccionNueva.trim()
     ? datos.direccionNueva.trim() + (datos.distrito ? ', ' + datos.distrito : '')
     : textoDireccionGuardada(idDireccion);
+  // Boleta (DNI) o Factura (RUC): en el servidor cada una es una subclase de Comprobante
+  let esFactura = datos.tipoComprobante === 'FACTURA';
+  if (esFactura) {
+    if (!/^(10|20)\d{9}$/.test((datos.ruc || '').trim())) {
+      toast('Ingresa un RUC válido de 11 dígitos (empieza con 10 o 20)');
+      return;
+    }
+    if (!(datos.razonSocial || '').trim()) {
+      toast('Ingresa la razón social para la factura');
+      return;
+    }
+  }
   let boton = e.target.querySelector('button');
   if (boton) { boton.disabled = true; boton.textContent = 'Procesando pago...'; }
 
   let respuesta;
   try {
     respuesta = await API.procesarVenta({
-      tipoDocumento: 'DNI',
-      numeroDocumento: datos.dni,
+      tipoDocumento: esFactura ? 'RUC' : 'DNI',
+      numeroDocumento: esFactura ? datos.ruc.trim() : datos.dni,
+      razonSocial: esFactura ? datos.razonSocial.trim() : null,
       nombres: u.nombres || 'Cliente',
       apellidos: u.apellidos || 'EFE',
       correo: u.correo || 'cliente@tienda.com',
@@ -102,7 +115,7 @@ async function checkoutSubmit(e) {
       direccionEnvio: direccionTexto,
       costoEnvio: costoEnvio,
       items: detalles.map(function (d) { return { productoId: Number(d.producto), cantidad: Number(d.cantidad) }; }),
-      tipoComprobante: 'BOLETA'
+      tipoComprobante: esFactura ? 'FACTURA' : 'BOLETA'
     });
   } catch (err) {
     if (boton) { boton.disabled = false; boton.textContent = 'Confirmar compra (Pago Aprobado)'; }
@@ -122,7 +135,7 @@ async function checkoutSubmit(e) {
   }));
   set('carritoDetalle', get('carritoDetalle').filter(function (d) { return d.carrito !== carrito.id; }));
 
-  toast('¡Compra exitosa! Pedido ' + respuesta.codigo + ' ✅');
+  toast('¡Compra exitosa! Pedido ' + respuesta.codigo + (esFactura ? ' (factura)' : ' (boleta)') + ' ✅');
 
   // 8. Volver a leer el stock real desde la base de datos
   if (typeof sincronizarConBackend === 'function') {
@@ -130,6 +143,12 @@ async function checkoutSubmit(e) {
   }
 
   go('pedidos');
+}
+
+// Muestra u oculta los campos de la factura
+function cambiarTipoComprobante(tipo) {
+  let caja = document.getElementById('datosFactura');
+  if (caja) caja.classList.toggle('hidden', tipo !== 'FACTURA');
 }
 
 // Texto de una dirección guardada (para enviarla al servidor)

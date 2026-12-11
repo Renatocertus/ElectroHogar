@@ -14,8 +14,21 @@
           </select>
         </div>
 
+        <div class="field">
+          <label>Comprobante de pago</label>
+          <select name="tipoComprobante" onchange="cambiarTipoComprobante(this.value)">
+            <option value="BOLETA">Boleta (persona natural, con DNI)</option>
+            <option value="FACTURA">Factura (empresa, con RUC)</option>
+          </select>
+        </div>
+
+        <div class="form-grid hidden" id="datosFactura">
+          <div class="field"><label>RUC (11 dígitos)</label><input name="ruc" maxlength="11" placeholder="20xxxxxxxxx"></div>
+          <div class="field"><label>Razón social</label><input name="razonSocial" maxlength="150" placeholder="Empresa S.A.C."></div>
+        </div>
+
         <div class="form-grid">
-          <div class="field"><label>DNI (para la boleta)</label><input name="dni" value="{{dni}}" maxlength="8" pattern="[0-9]{8}" required></div>
+          <div class="field"><label>DNI del comprador</label><input name="dni" value="{{dni}}" maxlength="8" pattern="[0-9]{8}" required></div>
           <div class="field"><label>Celular</label><input name="telefono" value="{{telefono}}" maxlength="9"></div>
         </div>
 
